@@ -1,0 +1,18 @@
+{
+  "name": "词塔 V2.0 Alpha",
+  "short_name": "词塔 V2",
+  "id": "./lexis-v2.html",
+  "start_url": "./lexis-v2.html",
+  "scope": "./lexis-v2.html",
+  "display": "standalone",
+  "background_color": "#171b27",
+  "theme_color": "#171b27",
+  "icons": [
+    {
+      "src": "lexis-v2-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

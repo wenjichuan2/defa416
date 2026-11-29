@@ -1,0 +1,5 @@
+const CACHE='lexis-spire-v2-alpha1';
+const urls=["lexis-v2.html", "lexis-v2-manifest.json", "lexis-v2-icon.png", "LEXIS-V2-LICENSE.txt", "LEXIS-V2-NOTICES.txt", "LEXIS-V2-APACHE.txt"].map(x=>new URL(x,self.location.href).href);
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(urls.map(u=>new Request(u,{cache:'reload'})));await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url),key=u.origin+u.pathname;if(!urls.includes(key))return;e.respondWith((async()=>{const c=await caches.open(CACHE),cached=await c.match(key);if(key.endsWith('.html')){try{const controller=new AbortController();const t=setTimeout(()=>controller.abort(),2500);let response;try{response=await fetch(new Request(key,{cache:'no-cache',signal:controller.signal}))}finally{clearTimeout(t)}if(response.ok){await c.put(key,response.clone());return response}}catch(_){}if(cached)return cached;return new Response('请联网初始化离线缓存。',{status:503})}if(cached)return cached;return fetch(e.request)})())});

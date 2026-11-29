@@ -1,0 +1,1312 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>词塔 · 灰烬远征 V2.0-alpha</title><meta name="theme-color" content="#171b27"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="lexis-v2-manifest.json"><link rel="apple-touch-icon" href="lexis-v2-icon.png"><style>
+*{box-sizing:border-box}body{margin:0;background:#111a1c;color:#f0e8d5;font:15px system-ui,sans-serif;min-height:100vh}main{max-width:660px;margin:auto;padding:16px 14px 30px}button{font:inherit;color:inherit;border:1px solid #59635b;border-radius:10px;background:#263535;padding:11px;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.35;cursor:default}button:active:not(:disabled){transform:scale(.97)}.top,.line{display:flex;justify-content:space-between;gap:8px;align-items:center}.brand{font-size:25px;font-weight:900;letter-spacing:3px;color:#e7c78d}.small{font-size:12px;color:#b0b7a9}.panel{background:#1a282b;border:1px solid #43504b;border-radius:14px;padding:14px;margin:12px 0}.arena{position:relative;min-height:220px;text-align:center;background:radial-gradient(ellipse at 50% 70%,#46574b 0,#25383a 37%,#152325 76%);overflow:hidden}.arena:before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(118deg,transparent 0 80px,#c8b57a09 82px 85px)}.monster{height:105px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 12px 10px #0009)}.monster svg{width:128px;height:112px}.hp{height:9px;border-radius:8px;background:#0d1719;overflow:hidden;margin:7px 0}.hp i{display:block;height:100%;background:#d66a58;transition:width .25s}.enemyhp i{background:#96b46c}.hand{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.card{padding:9px 6px;min-height:113px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(150deg,#47322b,#241f20);border-color:#93654e;text-align:center}.card.skill{background:linear-gradient(150deg,#264754,#1a2b36);border-color:#648c9b}.card.power{background:linear-gradient(150deg,#4b4230,#2c2520);border-color:#c1a266}.card b{font-size:16px}.card .art{font-size:23px}.card span{font-size:12px;color:#d8d1bf}.opts{display:grid;gap:8px}.opts button{text-align:left;line-height:1.4}.word{font-size:30px;font-weight:800;letter-spacing:.5px;overflow-wrap:anywhere;margin:12px 0 4px}.gold{color:#edc681}.red{color:#ff9d88}.green{color:#b7dd93}.primary{background:#d6b477;color:#24231d;font-weight:800;border-color:#f2d9a0}.wide{width:100%;margin-top:8px}.path{display:flex;gap:5px;justify-content:center;margin:12px 0}.node{height:27px;width:27px;border-radius:50%;display:grid;place-items:center;border:1px solid #687268;color:#85958b;font-size:12px}.node.now{background:#d6b477;color:#29251b}.node.done{background:#45644c;color:white}.log{min-height:40px;line-height:1.5}.tag{padding:4px 8px;border:1px solid #697869;border-radius:20px;font-size:12px}.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}details{margin-top:12px;color:#b0b7a9}summary{cursor:pointer}input[type=file]{max-width:100%}.flash{animation:hit .25s}@keyframes hit{50%{transform:translateX(5px);filter:brightness(1.8)}}
+.mapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;position:relative}.mapgrid button{z-index:1;min-height:43px;font-size:13px;padding:6px}.mapgrid button.selected{border-color:#f5d289;background:#5b4b31}.mapgrid .boss{grid-column:1/-1}.rare{border-color:#e9c16f!important}.uncommon{border-color:#80b9b2!important}.card .rarity{font-size:10px;letter-spacing:.5px}.status{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0}.status span{background:#293b3c;border-radius:6px;padding:4px 6px;font-size:12px}.card{min-width:0}.card span{overflow-wrap:anywhere}.catalog{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.shopitem{margin:8px 0}.routeinfo{font-size:12px;color:#b4c6ad}.mapwrap{position:relative}.mapwrap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.mapgrid button:disabled{opacity:.55}.hand{grid-template-columns:repeat(3,minmax(0,1fr))}.card:disabled{opacity:.42} 
+:root{color-scheme:dark;--gold:#e6c58c;--ink:#100f16;--paper:#f3e6cd}body{background:radial-gradient(ellipse at 50% 0,#302936 0,#14131c 42%,#0a0b12 90%);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--paper)}main{max-width:900px;padding:14px 14px 38px}button{border-radius:7px;background:linear-gradient(180deg,#36303a,#201e28);border-color:#695c51;box-shadow:inset 0 1px #ffffff0b,0 3px 7px #0004}button:focus-visible{outline:2px solid #f2d49c;outline-offset:2px}button:active:not(:disabled){transform:translateY(2px)}.brand{font-family:Georgia,"Songti SC",serif;font-size:32px;letter-spacing:5px;color:#f5d69f;text-shadow:0 2px 10px #9b683e80}.brand .small{letter-spacing:1px;font:10px system-ui;color:#b6a58b}.small{color:#baadab}.top{min-height:40px}.panel{position:relative;border:1px solid #665449;border-radius:10px;background:linear-gradient(140deg,#29242e,#191923 80%);box-shadow:0 7px 22px #0006,inset 0 0 0 3px #100f1670;padding:16px}.panel h2{font-family:Georgia,"Songti SC",serif;letter-spacing:2px;margin:4px 0 12px;color:#eed4a5}.panel h3{font-size:14px;color:#d7c2a3;letter-spacing:1px}.primary{background:linear-gradient(180deg,#f0cf8e,#b58044);border-color:#f6d69d;color:#211711;box-shadow:0 3px 0 #705032,0 6px 15px #0006}.wide{min-height:43px}.hp{height:12px;background:#0d0c13;border:1px solid #514441;border-radius:4px;box-shadow:inset 0 2px 4px #000a}.hp i{background:linear-gradient(180deg,#e48370,#963b42);box-shadow:0 0 9px #f56b5650}.enemyhp i{background:linear-gradient(180deg,#f0a077,#b3473e)}.arena{min-height:285px;padding:14px 14px 12px;background:radial-gradient(ellipse at 70% 50%,#9e5c3b33,transparent 54%),linear-gradient(#171725,#34303a 65%,#15141c);isolation:isolate}.arena:before{background:none}.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.87}.stage{display:flex;align-items:flex-end;justify-content:space-around;min-height:172px;gap:8px;position:relative}.fighter,.foe{width:46%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.fighter svg,.foe svg{width:100%;height:165px;filter:drop-shadow(0 8px 4px #0009);overflow:visible}.foe svg{animation:breathe 3s ease-in-out infinite;transform-origin:center bottom}.fighter svg{animation:breathe 4s ease-in-out infinite}.figlabel{font-size:11px;letter-spacing:1px;color:#e4cdb2;background:#120f18bb;padding:3px 9px;border:1px solid #64504c;border-radius:4px}.intent{display:inline-block;background:#15121dd9;color:#ffd2a2;border:1px solid #896044;border-radius:5px;padding:6px 13px;font-weight:700;font-size:12px}.enemyline{font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px;margin-top:9px}.status{gap:5px}.status span{background:#201c28;border:1px solid #473d4b;color:#bfb1bd;font-size:11px}.combatbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.orb{display:grid;place-items:center;width:44px;height:44px;border:2px solid #c59858;border-radius:50%;background:radial-gradient(circle at 35% 25%,#f4cc76,#b77130 45%,#46271f 85%);box-shadow:0 0 15px #df9a4350,inset 0 0 0 3px #4d302b70;color:#fff4ce;font-size:22px;font-weight:900;text-shadow:0 2px 3px #573116}.log{min-height:25px;font-size:12px;color:#cab7a7;margin:7px 0}.hand,.catalog{gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.card{position:relative;isolation:isolate;overflow:hidden;min-height:172px;border:1px solid #b27b60;border-radius:9px;padding:7px 6px 8px;gap:5px;background:linear-gradient(160deg,#633d36,#2d202a 55%,#201b24);box-shadow:inset 0 0 0 3px #251b25,0 5px 10px #0008;text-align:center}.card:before{content:'';position:absolute;inset:4px;z-index:-1;border:1px solid #ad8e703d;border-radius:5px;pointer-events:none}.card.skill{background:linear-gradient(160deg,#355968,#202a3a 55%,#1c2230);border-color:#779caa}.card.power{background:linear-gradient(160deg,#715b38,#3b2f2d 55%,#211d25);border-color:#d4b46d}.card.rare{box-shadow:inset 0 0 0 3px #5a462d,0 0 13px #ecb85e30}.card.uncommon{box-shadow:inset 0 0 0 3px #20383d,0 4px 12px #0007}.card b{font-size:14px;color:#f9e7c9;letter-spacing:.5px}.card .art{height:65px;min-height:65px;border:1px solid #bfa28454;border-radius:5px;width:100%;background:#100d17;overflow:hidden}.card .art svg{width:100%;height:100%;display:block}.card .line{width:100%;min-height:20px}.card .cost{display:grid;place-items:center;border:1px solid #e7c081;background:radial-gradient(circle at 35% 30%,#e8b96d,#6f3b29 75%);border-radius:50%;height:23px;width:23px;color:#fff0c6;font-weight:800;font-size:14px}.card .rarity{font-size:10px;color:#d5bd9a}.card .effect{font-size:11px;line-height:1.35;min-height:30px;color:#e0d2c6;white-space:normal}.card .kind{font-size:9px;letter-spacing:2px;color:#bca99d}.card:disabled{opacity:.45;filter:saturate(.5)}.card:hover:not(:disabled){border-color:#f9d9a1}.hand.battlehand{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 2px 13px;gap:8px;scrollbar-color:#97704b #201d28}.battlehand .card{flex:0 0 calc((100% - 16px)/3);scroll-snap-align:start;min-height:185px}.endturn{background:linear-gradient(#514259,#2e293a);border-color:#ad8b72;color:#f2dbbd;font-weight:700}.quizpanel{border-color:#b49a68;background:radial-gradient(ellipse at top,#51423e,#211e2a 65%);padding:16px;animation:appear .18s ease-out}.word{font-family:Georgia,serif;color:#ffe2aa;font-size:34px;text-shadow:0 2px 6px #0006}.opts{margin-top:12px}.opts button{background:linear-gradient(90deg,#35303d,#24212b);border-color:#78665d;min-height:47px;display:flex;align-items:center;gap:10px}.letter{display:grid;place-items:center;width:25px;height:25px;border:1px solid #a28c73;color:#e7c58d;border-radius:4px;font-weight:700;flex:none}.mapwrap{margin:12px auto 0;max-width:500px;padding:4px 0;background:radial-gradient(ellipse at center,#74604c20,transparent 75%)}.mapwrap>svg{z-index:0}.mapgrid{gap:12px 14px;grid-template-columns:repeat(3,minmax(0,1fr))}.mapgrid button{justify-self:center;width:100%;max-width:112px;min-height:55px;background:linear-gradient(#38303c,#25202a);border:1px solid #736254;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative}.mapgrid button:disabled{opacity:.47}.mapgrid button.selected{opacity:1;border-color:#bda06b;background:#4a3e32}.mapgrid button.available{background:linear-gradient(#715537,#3d2e29);border-color:#e4bf7e;box-shadow:0 0 12px #edbe6940;animation:pulse 2.5s infinite}.mapgrid .boss{max-width:140px}.mapicon{font-size:20px;line-height:1.1}.maplabel{font-size:10px;color:#e3c9ac}.mapgrid .elite .mapicon,.mapgrid .boss .mapicon{color:#e78b79}.mapgrid .rest .mapicon{color:#f3bc76}.mapgrid .shop .mapicon{color:#9dc5bf}.hero{min-height:390px;text-align:center;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 45%,#83513b40,#1c1a25 65%)}.hero .scene{opacity:.65}.hero .heroart{height:210px;display:grid;place-items:center}.heroart svg{width:210px;height:210px;filter:drop-shadow(0 0 25px #d2804e55)}.eyebrow{font-size:10px;letter-spacing:4px;color:#c6aa86;text-transform:uppercase}.hero h1{font-family:Georgia,"Songti SC",serif;color:#f5d6a0;font-size:34px;letter-spacing:6px;margin:5px 0;text-shadow:0 3px 8px #0009}.hero p{font-size:12px;color:#c8b9ae}.hero .primary{max-width:390px;min-height:50px;font-size:16px;letter-spacing:3px}.hero .secondary{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:390px;margin:auto}.rewardpanel{background:radial-gradient(ellipse at top,#5b4530,#201e27 65%)}.rewardpanel h2{text-align:center;letter-spacing:4px}details{border-top:1px solid #4b3e46;padding-top:12px;color:#bcaeaf}summary{font-size:13px} @keyframes breathe{50%{transform:translateY(-3px) scaleY(1.025)}}@keyframes pulse{50%{box-shadow:0 0 16px #edbe6980}}@keyframes appear{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}@media(min-width:660px){.hand,.catalog{grid-template-columns:repeat(5,minmax(0,1fr))}.battlehand .card{flex:0 0 calc((100% - 32px)/5)}.arena{min-height:340px}.stage{min-height:220px}.fighter svg,.foe svg{height:220px}.card{min-height:185px}.card .art{height:80px}.hero{min-height:450px}}@media(max-width:370px){main{padding:10px 9px 25px}.panel{padding:11px}.card b{font-size:12px}.card .effect{font-size:10px}.card{min-height:163px}.battlehand .card{flex-basis:calc((100% - 12px)/2.7)}.arena{min-height:260px}.fighter svg,.foe svg{height:145px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Feedback layer: transient effects do not modify game state. */
+.fx-settings{display:flex;gap:5px;align-items:center}.fx-settings button{padding:7px 9px;font-size:12px;white-space:nowrap}.fx-settings .on{border-color:#c79b59;color:#f0ce91}.fx-float{position:absolute;z-index:15;pointer-events:none;left:var(--x);top:var(--y);font-size:clamp(18px,5vw,30px);font-weight:950;letter-spacing:1px;white-space:nowrap;color:var(--c);text-shadow:0 2px 2px #000,0 0 12px #000;animation:fxfloat 1.15s ease-out both}.fx-slash{position:absolute;z-index:12;width:110px;height:14px;left:var(--x);top:var(--y);pointer-events:none;background:linear-gradient(90deg,transparent,#ffae6b,#fff6cb,transparent);box-shadow:0 0 14px #ff7a48;animation:fxslash .48s ease-out both}.fx-particle{position:absolute;z-index:13;pointer-events:none;width:5px;height:5px;border-radius:50%;background:var(--c);left:var(--x);top:var(--y);box-shadow:0 0 8px var(--c);animation:fxspark .65s ease-out both}.fx-shield{position:absolute;z-index:11;pointer-events:none;left:var(--x);top:var(--y);width:82px;height:82px;border-radius:50%;border:2px solid #9ae7ff;box-shadow:0 0 22px #67cfff,inset 0 0 20px #67cfff;background:#85dcff22;animation:fxring .7s ease-out both}.fx-hit{animation:fxhit .45s ease-out!important}.fx-lunge{animation:fxlunge .45s ease-out!important}.fx-lunge-back{animation:fxlungeback .45s ease-out!important}.fx-ghost{position:fixed!important;z-index:9999;pointer-events:none!important;margin:0!important;animation:fxcard .48s cubic-bezier(.2,.7,.3,1) forwards;box-shadow:0 0 26px #d4a660!important}.fx-deal{animation:fxdeal .42s cubic-bezier(.2,.7,.3,1) both;animation-delay:var(--delay)}.fx-reward{animation:fxreward .7s ease-out both}.fx-banner{position:absolute;top:7px;left:50%;z-index:15;pointer-events:none;white-space:nowrap;font-weight:900;color:#f9df9b;text-shadow:0 2px 3px #000,0 0 10px #be783b;animation:fxbanner 1.5s both}.quizpanel.fx-good{box-shadow:0 0 20px #91cd6944;border-color:#9abf77}.quizpanel.fx-bad{box-shadow:0 0 20px #ff795044;border-color:#b96058}.rewardpanel h2{letter-spacing:3px}.fx-reward .hand>*{animation:fxdeal .55s both}.fx-reward .hand>*:nth-child(2){animation-delay:.12s}.fx-reward .hand>*:nth-child(3){animation-delay:.24s}
+@keyframes fxfloat{0%{opacity:0;transform:translate(-50%,-15%) scale(.65)}18%{opacity:1;transform:translate(-50%,-30%) scale(1.2)}65%{opacity:1}100%{opacity:0;transform:translate(-50%,-115%) scale(.95)}}@keyframes fxslash{0%{opacity:0;transform:translate(-50%,-50%) rotate(-42deg) scaleX(.1)}35%{opacity:1;transform:translate(-50%,-50%) rotate(-42deg) scaleX(1.2)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-42deg) scaleX(.3)}}@keyframes fxspark{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}@keyframes fxring{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}35%{opacity:.95}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}@keyframes fxhit{0%,100%{transform:translateX(0)}18%{transform:translateX(9px);filter:brightness(1.8) saturate(.4)}36%{transform:translateX(-6px)}58%{transform:translateX(4px)}}@keyframes fxlunge{0%,100%{transform:translateX(0)}40%{transform:translateX(22px) rotate(4deg)}}@keyframes fxlungeback{0%,100%{transform:translateX(0)}40%{transform:translateX(-22px) rotate(-4deg)}}@keyframes fxcard{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}65%{opacity:.92;transform:translate(var(--dx),var(--dy)) rotate(-7deg) scale(.85)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}@keyframes fxdeal{from{opacity:0;transform:translateY(20px) rotate(-3deg) scale(.92)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}@keyframes fxreward{from{opacity:.3;transform:scale(.97);filter:brightness(1.35)}to{opacity:1;transform:scale(1);filter:brightness(1)}}@keyframes fxbanner{0%{opacity:0;transform:translate(-50%,-8px) scale(.8)}20%,70%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-10px)}}@media(prefers-reduced-motion:reduce){.fx-float,.fx-slash,.fx-particle,.fx-shield,.fx-hit,.fx-lunge,.fx-lunge-back,.fx-ghost,.fx-deal,.fx-reward,.fx-banner{animation:none!important}.fx-particle,.fx-slash,.fx-ghost{display:none!important}}body.fx-less .fx-particle,body.fx-less .fx-slash,body.fx-less .fx-ghost{display:none!important}body.fx-less .fx-hit,body.fx-less .fx-lunge,body.fx-less .fx-lunge-back,body.fx-less .fx-deal,body.fx-less .fx-reward{animation:none!important}
+ .actbar{display:flex;gap:5px;margin:10px 0}.actbar span{flex:1;padding:8px 3px;text-align:center;font-size:11px;background:#1c2230;border:1px solid #505569;color:#aaa}.actbar .active{border-color:#e9ba75;color:#ffd291;background:#3e3540}.actbar .cleared{color:#a8d59a}.offline-note{font-size:12px;color:#b7c8b2;margin:9px 0}.act-transition{text-align:center;padding:22px}.act-transition .pixel{height:90px}.act-transition h2{color:#f0c477}.act-transition .primary{margin-top:10px}body[data-act="1"] .mapwrap{background-color:#1d2926}body[data-act="2"] .mapwrap{background-color:#39272b}body[data-act="3"] .mapwrap{background-color:#29243c}.targetstrip{display:flex;gap:4px;flex:none}.compactbattle .targetstrip button{flex:1;min-width:0;font-size:10px;padding:3px;min-height:25px;line-height:1.2;white-space:normal}.compactbattle .targetstrip button.current{opacity:1;border-color:#e7bd75;color:#f4dba5;background:#493b2d}.compactbattle .foe-reserve{height:100%;min-width:0;flex:1;display:flex;align-items:center;justify-content:center;opacity:.78}.compactbattle .foe-reserve svg{height:100%;width:100%;max-height:130px}.compactbattle .stage:has(.foe-reserve) .fighter,.compactbattle .stage:has(.foe-reserve) .foe{flex:1;min-width:0}.compactbattle .stage:has(.foe-reserve){gap:2px}.compactbattle .stage:has(.foe-reserve) .foe{outline:1px solid #c6a36a;outline-offset:-3px}.compactbattle .cb-piles button{font-size:10px}.compactbattle .cb-hp button{white-space:nowrap}.campbox input[type=number]{width:100px;max-width:42%;background:#222735;color:#f0e8d5;border:1px solid #85745c;border-radius:5px;padding:8px;font-size:16px}.campbox label{display:block;margin:8px 0}.campbox .campchoices{margin:7px 0}</style><style>
+body{background:#171b27;color:#eee6d3}main{max-width:720px}.brand{letter-spacing:1px;color:#f3c879;text-shadow:2px 2px #593c35}.panel,button,.card,.primary,.quizpanel{border-radius:3px!important;box-shadow:3px 3px 0 #0c1019!important}.panel{background:#242b3b;border:2px solid #555269}.arena,.hero{background:#202638!important}.scene{opacity:1!important}.pixel{image-rendering:pixelated;shape-rendering:crispEdges;filter:drop-shadow(3px 4px 0 #11131e)!important}.fighter .pixel,.foe .pixel{width:100%;height:100%;max-height:142px}.heroart .pixel{max-height:170px}.card{background:#422f38!important;border:2px solid #9c6954!important}.card.skill{background:#293c50!important;border-color:#6e92aa!important}.card.power{background:#42394e!important;border-color:#ad92c0!important}.card.rare{border-color:#e3bc6d!important;box-shadow:0 0 0 1px #dbb45b,3px 3px #11131e!important}.card .art{background:#181e2b!important;border-radius:0!important}.card .art .pixel{height:100%;width:100%;max-height:78px}.hp{border-radius:0!important;height:10px}.hp i{background:#bb5257}.enemyhp i{background:#88ad65}.studygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.studygrid div{background:#181e2c;border:1px solid #555269;padding:10px 4px}.studygrid b{display:block;color:#f1c87e;font-size:26px}.studygrid span{font-size:12px}.wordrow p{overflow-wrap:anywhere}select{background:#242b3b;color:#eee6d3;padding:6px}button{font-weight:600}a{color:#e3c284}.fx-less .fighter,.fx-less .foe{animation:none!important}@media(max-width:420px){.fighter .pixel,.foe .pixel{max-height:116px}.top{flex-wrap:wrap}.card .art .pixel{max-height:64px}}
+</style><style>.campbox{text-align:left;background:#111521e6;border:1px solid #746347;padding:10px;margin:12px 0;position:relative}.campchoices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.campchoices button,.loadouts button{background:#272d3c;padding:8px;min-width:0}.campchoices .selected,.loadouts .selected{border-color:#f3c879;color:#f3c879;background:#40362c}.loadouts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.loadouts button{text-align:left;display:flex;flex-direction:column;gap:4px;font-size:13px}.loadouts small{font-size:11px;color:#bcb4a4}.campbox p{line-height:1.5}.hero{overflow:visible}</style><style>
+/* Compact battle: stable viewport, inline controls and optional detail drawers. */
+body:has(.compactbattle){height:100dvh;overflow:hidden}main:has(.compactbattle){max-width:900px;height:100dvh;padding:0;overflow:hidden}.compactbattle{height:100%;padding: max(6px,env(safe-area-inset-top)) 8px max(7px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto auto minmax(75px,1fr) auto auto auto;gap:5px;overflow:hidden;background:#171b27;font-size:13px}.compactbattle button{padding:6px 8px;min-height:32px;font-size:12px}.compactbattle .cb-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.compactbattle .cb-title{color:#edc681;font-weight:900;white-space:nowrap}.compactbattle .cb-head .small{font-size:10px}.compactbattle .cb-hp{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.compactbattle .cb-hp .hp{flex:1 1 65px;margin:0;height:8px}.compactbattle .arena{min-height:0;height:100%;margin:0;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border-radius:6px}.compactbattle .arena .intent{align-self:center;padding:3px 8px;font-size:11px;flex:none}.compactbattle .stage{flex:1;min-height:0;align-items:center;overflow:hidden;max-height:none}.compactbattle .fighter,.compactbattle .foe{height:100%;min-height:0;justify-content:center}.compactbattle .fighter svg,.compactbattle .foe svg{height:100%;max-height:155px;width:100%;min-height:0}.compactbattle .figlabel{display:none}.compactbattle .enemyline{font-size:12px;margin:1px 0}.compactbattle .arena .hp{height:8px;margin:2px 0;flex:none}.compactbattle .arena .small{font-size:10px;min-height:12px}.compactbattle .cb-controls{display:flex;gap:5px;align-items:center;justify-content:space-between}.compactbattle .orb{width:32px;height:32px;flex:none;font-size:17px}.compactbattle .cb-stats{flex:1;text-align:left;font-size:12px}.compactbattle .cb-stats small{display:block;color:#bdb2aa;font-size:10px}.compactbattle .cb-end{margin:0;min-width:80px;min-height:35px}.compactbattle .cb-log{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#c5b6a7;min-height:14px}.compactbattle .cb-piles{display:flex;gap:4px;align-items:center;justify-content:space-between}.compactbattle .cb-piles button{flex:1;min-width:0;white-space:nowrap;padding:4px 2px;font-size:11px;min-height:29px}.compactbattle .battlehand{padding:3px 2px 4px;margin:0;gap:6px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity}.compactbattle .battlehand .card{flex:0 0 calc((100% - 12px)/3);height:clamp(105px,25dvh,172px);min-height:0;padding:5px 4px;gap:2px;justify-content:flex-start}.compactbattle .card .line{min-height:17px}.compactbattle .card .cost{height:19px;width:19px;font-size:12px}.compactbattle .card .rarity{font-size:9px}.compactbattle .card .art{height:clamp(20px,6dvh,42px);min-height:0;flex:none}.compactbattle .card b{font-size:13px;letter-spacing:0}.compactbattle .card .kind{font-size:9px;letter-spacing:0}.compactbattle .card .effect{font-size:11px;line-height:1.2;min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain}.compactbattle .cb-handtitle{display:flex;justify-content:space-between;font-size:10px;color:#bdb2aa;gap:4px}.compactbattle .quizpanel{margin:0;padding:7px 9px;max-height:52dvh;overflow:auto;overscroll-behavior:contain;border-radius:6px}.compactbattle .quizpanel .word{font-size:clamp(19px,4.3dvh,29px);margin:2px 0;line-height:1.15}.compactbattle .quizpanel .opts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:5px 0}.compactbattle .quizpanel .opts button{font-size:12px;min-height:42px;line-height:1.2;gap:4px;overflow-wrap:anywhere;min-width:0;text-align:left}.compactbattle .letter{height:19px;width:19px;font-size:10px}.compactbattle .quizpanel .small{font-size:10px}.compactbattle .quizpanel p{margin:4px 0;font-size:13px;line-height:1.35}.compactbattle .quizpanel .wide{min-height:34px;margin-top:4px}.cb-overlay{position:fixed;inset:0;z-index:100;background:#080a12d9;display:flex;align-items:center;justify-content:center;padding:14px}.cb-dialog{width:min(100%,630px);max-height:85dvh;display:flex;flex-direction:column;gap:8px;background:#242737;border:2px solid #887353;padding:12px;border-radius:8px;box-shadow:0 12px 45px #000}.cb-dialog h2{margin:0;font-size:18px;color:#f0d19a}.cb-dialog .cb-content{overflow:auto;min-height:0;overscroll-behavior:contain}.cb-dialog .cb-content button{font-size:13px}.cb-dialog .cb-content .hand{grid-template-columns:repeat(3,minmax(0,1fr))}.cb-dialog .cb-content .card{min-height:140px}.cb-dialog p{line-height:1.5;font-size:13px}.cb-dialog .cb-close{min-height:42px}.cb-dialog .cb-menu{display:grid;grid-template-columns:1fr 1fr;gap:7px}.cb-dialog .cb-menu button{min-height:42px}.cb-dialog .cb-menu button:last-child{grid-column:1/-1}@media(min-width:650px){.compactbattle .battlehand .card{flex-basis:calc((100% - 24px)/5)}}@media(max-height:570px){.compactbattle .battlehand .card .art{display:none}.compactbattle .battlehand .card{height:105px}.compactbattle .quizpanel .opts button{min-height:34px}.compactbattle .cb-piles button{min-height:25px}.compactbattle .quizpanel{max-height:49dvh}.compactbattle .stage svg{max-height:90px}}
+</style><style>.jobgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:7px 0}.jobgrid button{min-width:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:4px}.jobgrid svg{width:46px;height:46px}.jobgrid b{font-size:12px}.jobgrid small{font-size:10px}.jobgrid button.selected{border-color:#f0ce8e;background:#494033}.jobpicker{margin:10px 0}.compactbattle .fighter .pixel,.compactbattle .foe .pixel,.compactbattle .foe-reserve .pixel{animation:pixelIdle 1s steps(2,end) infinite;image-rendering:pixelated}.compactbattle .foe .pixel{animation-delay:-.4s}@keyframes pixelIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes retroHit{0%,30%,60%{opacity:.25;transform:translateX(5px)}15%,45%,100%{opacity:1;transform:translateX(0)}}@keyframes retroAttack{0%,100%{transform:translateX(0)}30%,55%{transform:translateX(18px)}}@keyframes retroEnemy{0%,100%{transform:translateX(0)}30%,55%{transform:translateX(-18px)}}.fx-hit{animation:retroHit .36s steps(1,end)!important}.fx-lunge{animation:retroAttack .36s steps(3,end)!important}.fx-lunge-back{animation:retroEnemy .36s steps(3,end)!important}.fx-less .compactbattle .pixel,.fx-less .fx-hit,.fx-less .fx-lunge,.fx-less .fx-lunge-back{animation:none!important}@media(prefers-reduced-motion:reduce){.compactbattle .pixel{animation:none!important}}</style><style>.card.curse{background:#302438;border-color:#9661a2}.jobgrid b{font-size:11px}.jobgrid small{font-size:9px}.jobgrid svg{width:40px;height:40px}.cb-stats small{font-size:10px}.bonecompanion{position:absolute;left:35%;bottom:12%;width:42px;height:55px;z-index:2;pointer-events:none;text-align:center;animation:boneidle 900ms steps(2,end) infinite}.bonecompanion svg{width:36px;height:36px}.bonecompanion small{display:block;color:#e5d9c0;font-size:10px}.fx-less .bonecompanion{animation:none}@keyframes boneidle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}</style></head><body><main id="app"></main><script id="spire-embedded-bank" type="application/json">null</script>
+<script>
+// Independent experimental storage. Migrate via the existing full-save import.
+const v2Storage={getItem:k=>localStorage.getItem('lexis-v2:'+k),setItem:(k,v)=>localStorage.setItem('lexis-v2:'+k,v),removeItem:k=>localStorage.removeItem('lexis-v2:'+k)};
+const BANKS={cet4:{name:'大学英语四级',target:3815,path:'cet4.json',repo:'grhliu/wordtyper-vocabularies',file:'vocabularies/cet4.json',source:'WordTyper / ECDICT'},gaokao:{name:'高考英语',target:3856,path:'gaokao.json',repo:'C3H3-AI/vocab-wordbank',file:'wordbanks/gaokao-3500.json',source:'vocab-wordbank / lilinji'}};
+let bankId='cet4';try{if(v2Storage.getItem('spireActiveBank')==='gaokao')bankId='gaokao'}catch(e){}
+const config=BANKS[bankId], TARGET=config.target, SOURCE='https://raw.githubusercontent.com/'+config.repo+'/main/'+config.file;
+const slot=(k,id=bankId)=>id==='gaokao'?k+':gaokao':k;
+function switchBank(id){if(!BANKS[id]||id===bankId||bankLoading)return;save();saveStudy();saveMeta();try{v2Storage.setItem('spireActiveBank',id);location.reload()}catch(e){alert('本地存储不可写，无法切换')}}
+function bankPicker(){return `<section class="panel bank-switch"><div class="line"><b>英语词库</b><span class="small">独立学习与远征存档</span></div><div class="campchoices" style="grid-template-columns:1fr 1fr">${Object.entries(BANKS).map(([id,b])=>`<button class="${bankId===id?'selected':''}" ${bankLoading||bankId===id?'disabled':''} onclick="switchBank('${id}')">${b.name}</button>`).join('')}</div><p class="small">切换保留当前远征与错词，不混合两个词库。</p></section>`}
+
+const RAW=`abandon|放弃；抛弃
+abnormal|反常的
+absorb|吸收；使专注
+abstract|抽象的；摘要
+abundant|丰富的
+abuse|滥用；虐待
+academic|学术的
+accelerate|加速
+access|进入；使用权
+accommodate|容纳；使适应
+accompany|陪伴
+accomplish|完成；实现
+accordance|一致；符合
+accumulate|积累
+accurate|准确的
+accuse|指责；控告
+acknowledge|承认；确认
+acquire|获得
+adapt|适应；改编
+adequate|足够的
+adjust|调整
+administration|管理；行政
+advocate|提倡；拥护者
+affection|喜爱；感情
+agenda|议程
+aggressive|侵略性的；进取的
+allocate|分配
+alter|改变
+alternative|替代方案
+ambiguous|模棱两可的
+amend|修订
+anticipate|预期；预料
+anxiety|焦虑
+apparent|明显的；表面上的
+appeal|呼吁；吸引力
+applicable|适用的
+appoint|任命；指定
+appreciate|欣赏；感激
+approach|方法；接近
+appropriate|适当的
+arbitrary|任意的；专断的
+artificial|人工的
+assemble|集合；组装
+assess|评估
+assign|分配；指派
+assist|协助
+assume|假定；承担
+assure|保证；使确信
+attach|附上；使依附
+attain|达到；获得
+attribute|归因于；属性
+authority|权威；当局
+available|可获得的
+barrier|障碍
+beneficial|有益的
+bias|偏见；偏向
+bond|纽带；债券
+bound|必然的；界限
+capacity|容量；能力
+cease|停止
+challenge|挑战；质疑
+circumstance|情况；环境
+cite|引用
+clarify|澄清
+collapse|倒塌；崩溃
+colleague|同事
+commence|开始
+commit|承诺；犯下
+commodity|商品
+compensate|补偿
+competent|胜任的
+compile|汇编；编纂
+complement|补充；使完整
+complex|复杂的；综合体
+component|组成部分
+comprehensive|全面的
+comprise|由……组成
+compromise|妥协
+conceal|隐藏
+concentrate|集中；浓缩
+concept|概念
+concern|担忧；涉及
+conclude|得出结论；结束
+conduct|进行；行为
+confer|授予；商议
+confine|限制
+confirm|证实
+conflict|冲突
+conform|符合；遵从
+confront|面对
+consent|同意
+consequence|后果
+considerable|相当大的
+consistent|一致的
+constitute|构成
+constraint|限制；约束
+consume|消耗
+contemporary|当代的
+contribute|贡献；促成
+convey|传达；运输
+cope|应对
+corporate|公司的
+correspond|相对应；通信
+criteria|标准（复数）
+crucial|至关重要的
+cultivate|培养；耕种
+decay|腐烂；衰退
+decline|下降；拒绝
+dedicate|献身；致力于
+deficit|赤字；不足
+define|定义；界定
+deliberate|故意的；审慎的
+demonstrate|证明；展示
+deny|否认
+depict|描绘
+deprive|剥夺
+derive|源于；获得
+detect|察觉；检测
+deviate|偏离
+diminish|减少
+discriminate|歧视；区别
+dismiss|解雇；不予考虑
+display|展示
+dispute|争论；争端
+distinct|明显不同的
+distinguish|区分
+distribute|分配；分布
+diverse|多样的
+domestic|国内的；家庭的
+dominant|占主导地位的
+draft|草稿；起草
+durable|耐用的
+dynamic|动态的；有活力的
+efficient|高效的
+eliminate|消除
+emerge|出现；显露
+emphasis|强调
+empirical|经验的；实证的
+encounter|遇到；遭遇
+enhance|增强
+ensure|确保
+enterprise|企业；事业
+enthusiasm|热情
+equivalent|等同的；等价物
+establish|建立；确立
+estimate|估计
+evaluate|评价；评估
+eventual|最终的
+evident|明显的
+evolve|演变
+exceed|超过
+exception|例外
+excessive|过度的
+exclude|排除
+execute|执行
+exhibit|展出；表现
+expand|扩张
+explicit|明确的
+exploit|利用；剥削
+exposure|暴露；接触
+extent|程度；范围
+extract|提取；摘录
+facilitate|促进；使便利
+factor|因素
+feasible|可行的
+flexible|灵活的
+fluctuate|波动
+formal|正式的
+foster|培养；促进
+fragile|脆弱的
+frequent|频繁的
+fundamental|基本的；根本的
+generate|产生
+genuine|真正的；真诚的
+grant|授予；补助金
+guarantee|保证
+hence|因此；从此
+highlight|突出；强调
+hypothesis|假设
+identify|识别；确认
+illustrate|说明；举例
+impact|影响；冲击
+implement|实施；工具
+implication|含义；潜在影响
+imply|暗示；意味着
+impose|强加；征收
+incentive|激励；诱因
+incline|倾向；倾斜
+incorporate|纳入；合并
+indicate|表明；指出
+inevitable|不可避免的
+infer|推断
+inhibit|抑制
+initial|最初的
+innovate|创新
+inspect|检查
+integrate|整合
+intense|强烈的
+interfere|干涉；干扰
+interpret|解释；口译
+interval|间隔
+intervention|干预
+intrinsic|内在的
+investigate|调查；研究
+isolate|隔离
+justify|证明……合理
+label|标签；贴标签
+launch|发起；发射
+legislation|立法
+legitimate|合法的；正当的
+liable|有责任的；易于……的
+maintain|维持；主张
+manipulate|操纵
+manual|手工的；手册
+margin|边缘；差额
+mature|成熟的
+mechanism|机制
+mediate|调解
+merit|优点；价值
+minor|较小的；未成年人
+modify|修改
+monitor|监测
+motive|动机
+mutual|相互的
+negative|消极的；负面的
+negotiate|谈判
+notion|概念；观念
+obligation|义务
+obtain|获得
+obvious|明显的
+occupy|占据
+occur|发生
+offset|抵消
+ongoing|持续进行的
+option|选择
+orient|使适应；确定方向
+outcome|结果
+overall|总体的
+overcome|克服
+participate|参与
+perceive|感知；理解
+persist|坚持；持续
+perspective|观点；视角
+phenomenon|现象
+potential|潜在的；潜力
+precise|精确的
+predict|预测
+preliminary|初步的
+preserve|保护；保存
+prevail|盛行；获胜
+primary|主要的；初级的
+prior|先前的；优先的
+priority|优先事项
+procedure|程序；步骤
+proceed|继续进行
+prohibit|禁止
+prominent|突出的
+promote|促进；晋升
+proportion|比例
+prospect|前景
+prosperity|繁荣
+provoke|激起；挑衅
+pursue|追求；从事
+qualify|使具备资格
+radical|根本的；激进的
+random|随机的
+range|范围
+recruit|招募
+recover|恢复
+refine|改进；精炼
+regulate|管理；调节
+reinforce|加强
+reject|拒绝
+relevant|相关的
+reluctant|不情愿的
+remarkable|显著的
+render|使成为；提供
+renew|更新
+requirement|要求
+rescue|营救
+resent|怨恨
+reserve|保留；储备
+resolve|解决；决心
+resort|求助；度假胜地
+restore|恢复
+restrict|限制
+retain|保留
+reveal|揭示
+reverse|逆转；相反的
+revise|修订；复习
+rigid|僵硬的；严格的
+rival|竞争对手
+scarce|稀缺的
+scenario|情景；设想
+scope|范围
+secure|获得；安全的
+seek|寻求
+selective|有选择的
+sequence|顺序
+severe|严重的
+shift|转移；变化
+significant|重要的；显著的
+simulate|模拟
+sole|唯一的；鞋底
+specify|具体说明
+stable|稳定的
+stimulate|刺激；促进
+strategy|策略
+subsequent|随后的
+substantial|大量的；实质的
+substitute|代替；替代品
+sufficient|充分的
+summarize|总结
+supplement|补充
+suppress|抑制；镇压
+sustain|维持；承受
+symbolic|象征性的
+tackle|处理；应对
+tendency|倾向
+tentative|暂定的；试探性的
+terminate|终止
+territory|领土；领域
+trace|追踪；痕迹
+transfer|转移；转让
+transform|改变；转化
+transition|过渡
+transmit|传输
+transparent|透明的
+trigger|触发
+ultimate|最终的
+undergo|经历；经受
+underlying|潜在的；根本的
+undertake|承担；着手
+unique|独特的
+utilize|利用
+valid|有效的
+vary|变化
+venture|冒险；商业项目
+violate|违反
+virtual|虚拟的；实质上的
+visible|可见的
+vital|至关重要的
+vulnerable|易受伤害的
+welfare|福利
+withdraw|撤回；退出
+witness|目击；证人`;
+const GAOKAO_SEED=`abandon|放弃；抛弃
+ability|能力
+abroad|在国外
+absence|缺席；缺乏
+absolute|绝对的
+absorb|吸收；理解
+abundant|大量的；丰富的
+academic|学术的；学校的
+accept|接受
+access|进入；使用的机会
+accident|事故
+accompany|陪伴；伴随
+accomplish|完成；实现
+account|账户；叙述；解释
+accurate|准确的
+achieve|达到；取得
+acknowledge|承认；感谢
+acquire|获得；习得
+adapt|适应；改编
+addict|使上瘾；成瘾者
+adequate|足够的
+adjust|调整；适应
+admire|钦佩；欣赏
+admission|准许进入；入场费
+admit|承认；准许进入
+adopt|采用；收养
+advance|前进；进步
+advantage|优势；有利条件
+advertise|做广告
+affect|影响
+afford|负担得起
+agency|机构；代理处
+agriculture|农业
+alarm|警报；惊恐
+alternative|可供选择的事物
+amaze|使惊奇
+ambition|抱负；野心
+amount|数量；总计
+analyze|分析
+announce|宣布
+annual|每年的
+anxiety|焦虑；担忧
+apologize|道歉
+appeal|呼吁；吸引力
+appear|出现；似乎
+appetite|食欲；欲望
+apply|申请；应用
+appoint|任命；约定
+appreciate|欣赏；感激
+approach|接近；方法
+appropriate|适当的
+approve|赞成；批准
+argue|争论；论证
+arrange|安排；整理
+arrest|逮捕
+artificial|人造的；人工的
+aspect|方面
+assess|评估
+assign|分配；指派
+assist|帮助
+assume|假设；承担
+attach|附加；系上
+attempt|尝试
+attend|出席；照料
+attitude|态度
+attract|吸引
+average|平均的；平均数
+avoid|避免
+aware|意识到的
+balance|平衡
+ban|禁止
+barrier|障碍
+behave|表现；举止
+benefit|益处；使受益
+blame|责备
+border|边界
+bother|打扰；烦恼
+brief|简短的
+broadcast|广播；播送
+burden|负担
+calculate|计算
+campaign|运动；活动
+candidate|候选人
+capable|有能力的
+capacity|容量；能力
+career|职业生涯
+casual|随意的；偶然的
+category|类别
+celebrate|庆祝
+challenge|挑战
+characteristic|特征；典型的
+charge|收费；充电；指控
+circumstance|环境；情况
+civilization|文明
+claim|声称；索取
+clarify|澄清
+climate|气候
+collapse|倒塌；崩溃
+combine|结合
+comfort|安慰；舒适
+commit|承诺；犯（罪）
+committee|委员会
+communicate|交流；传达
+community|社区；群体
+compare|比较
+compete|竞争
+complain|抱怨
+complex|复杂的
+concentrate|集中注意力
+concept|概念
+concern|担忧；涉及
+conclude|得出结论；结束
+conduct|实施；行为
+confident|自信的
+confirm|确认
+conflict|冲突
+confuse|使困惑
+consequence|后果
+conserve|保护；节约
+consider|考虑；认为
+consistent|一致的
+constant|持续的；恒定的
+construct|建造
+consume|消耗；消费
+contact|联系；接触
+contain|包含；容纳
+contribute|贡献；促成
+convenient|方便的
+convince|使信服
+cooperate|合作
+cope|应对
+core|核心
+costly|昂贵的
+courage|勇气
+creative|有创造力的
+credit|信用；学分
+critical|关键的；批判的
+crowd|人群；拥挤
+crucial|至关重要的
+cultivate|培养；耕作
+curiosity|好奇心
+damage|损害
+debate|辩论
+decade|十年
+decline|下降；拒绝
+defend|保卫；辩护
+define|定义
+delay|推迟
+deliver|递送；发表
+demand|要求；需求
+demonstrate|证明；展示
+deny|否认；拒绝
+department|部门；系
+deserve|值得；应得
+design|设计
+desire|渴望
+destroy|破坏
+determine|决定；确定
+devote|奉献；致力于
+differ|不同
+disappear|消失
+disappoint|使失望
+disaster|灾难
+discipline|纪律；学科
+discover|发现
+discourage|使泄气；劝阻
+display|展示
+distance|距离
+distinguish|区分
+distribute|分发；分布
+diverse|多样的
+donate|捐赠
+doubt|怀疑
+dramatic|戏剧性的；显著的
+duty|责任；义务
+eager|渴望的
+economy|经济
+effective|有效的
+efficient|高效的
+effort|努力
+emerge|出现
+emotion|情绪
+employ|雇用；使用
+encourage|鼓励
+energy|能量；精力
+enhance|增强
+entertain|使娱乐；招待
+enthusiasm|热情
+entire|全部的
+environment|环境
+equal|相等的；平等的
+escape|逃脱
+essential|必要的；本质的
+establish|建立
+estimate|估计
+evidence|证据
+examine|检查；考查
+exchange|交换
+exist|存在
+expand|扩大
+expect|预期；期待
+expense|费用
+experience|经历；经验
+experiment|实验
+explain|解释
+explore|探索
+express|表达
+extend|延伸；扩大
+factor|因素
+failure|失败
+familiar|熟悉的
+fascinate|使着迷
+feature|特征；以…为特色
+flexible|灵活的
+focus|焦点；集中
+forecast|预测
+formal|正式的
+fortune|财富；运气
+foundation|基础；基金会
+frequent|频繁的
+function|功能；运转
+fundamental|根本的
+further|更进一步
+generous|慷慨的
+genuine|真正的
+global|全球的
+gradual|逐渐的
+grateful|感激的
+guarantee|保证
+handle|处理；把手
+harmful|有害的
+hesitate|犹豫
+highlight|突出；亮点
+identify|识别；确认
+ignore|忽视
+imagine|想象
+immediate|立即的
+impact|影响；冲击
+improve|改善
+independent|独立的
+indicate|表明
+individual|个人；个体
+influence|影响
+inform|通知
+injure|伤害
+inspire|激励；启发
+intend|打算
+interact|互动
+interpret|解释；口译
+interrupt|打断
+introduce|介绍；引进
+investigate|调查
+involve|涉及；使参与
+issue|问题；发行
+judgement|判断
+lack|缺乏
+launch|发起；发射
+likely|可能的
+limit|限制
+maintain|维持
+majority|大多数
+manage|设法做到；管理
+material|材料；物质的
+measure|测量；措施
+mention|提到
+method|方法
+minority|少数
+motivate|激励
+negative|消极的；负面的
+observe|观察；遵守
+obtain|获得
+occur|发生
+oppose|反对
+opportunity|机会
+organize|组织
+original|原始的；原创的
+participate|参与
+particular|特定的；特别的
+patient|耐心的；病人
+perform|表演；执行
+persuade|说服
+phenomenon|现象
+physical|身体的；物理的
+policy|政策
+positive|积极的；正面的
+possess|拥有
+potential|潜在的；潜力
+practical|实际的；实用的
+prefer|更喜欢
+preserve|保存；保护
+prevent|阻止
+previous|先前的
+priority|优先事项
+process|过程；处理
+produce|生产；产生
+promote|促进；提升
+propose|提出；提议
+prove|证明
+publish|出版；发表
+purpose|目的
+pursue|追求
+quality|质量；品质
+quantity|数量
+recognize|认出；承认
+recommend|推荐
+recover|恢复
+reduce|减少
+reflect|反映；反思
+refuse|拒绝
+regard|看待；认为
+relate|联系；叙述
+reliable|可靠的
+remain|保持；剩余
+remark|评论
+remind|提醒
+remove|移除
+replace|替换
+represent|代表
+require|需要；要求
+research|研究
+resource|资源
+respect|尊重；方面
+respond|回应
+responsibility|责任
+restrict|限制
+reveal|揭示
+risk|风险
+routine|常规；惯例
+satisfy|使满意
+schedule|日程；安排
+select|选择
+significant|重要的；显著的
+similar|相似的
+solution|解决办法
+specific|具体的；特定的
+spread|传播；展开
+strategy|策略
+strength|力量；优势
+struggle|奋斗；挣扎
+succeed|成功；继任
+sufficient|足够的
+suggest|建议；暗示
+support|支持
+survive|幸存
+sustainable|可持续的
+target|目标
+technique|技术；技巧
+temporary|暂时的
+tend|倾向于；照料
+threat|威胁
+tolerate|容忍
+tradition|传统
+transform|转变
+transport|运输
+trend|趋势
+unique|独特的
+universal|普遍的
+variety|多样性；种类
+vehicle|交通工具；载体
+volunteer|志愿者；自愿做
+warn|警告
+welfare|福利
+willing|愿意的
+withdraw|撤回；退出
+worthwhile|值得的`;
+let words=(bankId==='gaokao'?GAOKAO_SEED:RAW).split('\n').map(x=>{let [w,t]=x.split('|');return {w,t,p:''}}), bank=config.name+' · 离线精选 '+words.length+' 词', mode='smart';
+const basic=new Set('a an the of in on at to for from by with and or but if as is are be am was were been being do does did have has had can could will would shall should may might must not no yes I you he she it we they me him her us them my your his our their this that these those here there who what when where why how all some any many much more most less very too so up down out over under into off back go come get make take give see look watch hear listen say tell speak read write eat drink run walk sit stand open close big small good bad new old high low hot cold day night morning evening time year month week today tomorrow yesterday man woman boy girl child school book pen desk chair table water food milk apple dog cat house home car bus train red blue green black white one two three four five six seven eight nine ten first last happy sad friend family father mother sister brother teacher student work play love like want need know think feel find help use name people thing life hand head eye face room door window world'.toLowerCase().split(' '));
+
+const CARDRAW=`strike|斩击|⚔|1|attack|basic|hit:8:11
+guard|格挡|⛨|1|skill|basic|block:8:11
+bash|破甲重击|◆|2|attack|basic|hit:14:17,vul:2:3
+quick|疾风斩|✦|1|attack|common|hit:6:9,draw:1
+cleave|裂地|⚒|2|attack|common|hit:22:28
+parry|反击|⟐|1|skill|common|hit:5:8,block:6:9
+double|双刃|✕|1|attack|common|multi:5:7:2
+poison|灼烧|☄|1|attack|common|hit:4:6,burn:3:5
+focus|凝神|✧|0|skill|common|draw:1:2,exhaust:1
+rally|号令|⚑|0|skill|uncommon|energy:1:2,exhaust:1
+rage|战意|♨|1|power|uncommon|str:3:4
+heal|汲血|♥|2|attack|uncommon|hit:12:16,heal:5:7
+fort|铁壁|▣|2|skill|common|block:20:26
+execute|终结|✷|2|attack|uncommon|execute:18:23
+healguard|恢复术|✚|1|skill|uncommon|heal:4:6,block:4:6,exhaust:1
+jab|突刺|➶|0|attack|common|hit:4:7
+shatter|碎甲|⛏|1|attack|common|strip:5:9,hit:8:11
+feint|虚晃|◈|1|attack|common|hit:5:8,weak:2:3
+steady|稳步|▤|1|skill|common|block:7:10,draw:1
+flame|火种|♨|0|skill|common|burn:3:5,exhaust:1
+shieldbash|盾击|⛨|1|attack|uncommon|shieldhit:3:5
+bastion|壁垒|▣|2|power|rare|retain:1
+rampart|坚阵|▥|1|skill|uncommon|doubleblock:1,block:2:5
+bulwark|固若金汤|⬡|2|skill|uncommon|block:26:34,exhaust:1
+thorns|荆棘甲|✳|1|power|uncommon|thorns:3:5
+ironwill|钢铁意志|⚙|1|power|uncommon|blockturn:4:6
+counter|盾墙回响|⟲|1|power|rare|blockhit:3:5
+warcry|战吼|⚑|0|skill|common|draw:2:3,exhaust:1
+frenzy|狂热|♨|1|skill|common|self:3,str:3:4
+whirl|旋风连斩|✺|2|attack|uncommon|multi:6:8:3
+giant|巨人之力|♜|2|power|rare|strturn:2:3
+limit|突破极限|✦|1|skill|rare|doublestr:1,exhaust:1
+blood|血契|♦|0|skill|uncommon|self:6:4,energy:2,draw:2:3,exhaust:1
+revenge|复仇|⚔|1|attack|uncommon|losthit:6:9
+bloodrage|浴血|♥|1|power|uncommon|hurtstr:1:2
+sacrifice|献祭|☽|1|skill|common|burnhand:1,block:9:13
+purge|净化|✧|1|skill|uncommon|burnhand:2,draw:2:3
+ashes|余灰护体|✺|1|power|uncommon|exblock:4:6
+memory|灰烬记忆|◉|1|power|rare|exdraw:1:2
+inferno|焚城|☄|2|attack|rare|hit:12:16,burn:10:15
+ignite|添薪|♨|1|skill|uncommon|doubleburn:1,burn:1:3
+cinder|火刃|☄|1|attack|common|burnhit:5:8
+smoke|烟幕|☁|1|skill|common|block:5:8,weak:2:3
+furnace|不灭熔炉|♨|1|power|rare|burnturn:3:5
+brand|烙印|◆|1|attack|uncommon|hit:8:11,vul:1:2,burn:3:5
+study|破译|◇|1|skill|common|draw:3:4
+tempo|节奏|♫|1|skill|uncommon|energy:2,draw:1:2,exhaust:1
+mastery|连胜誓约|✶|1|power|rare|combo:1:2
+momentum|乘胜追击|➶|1|attack|uncommon|streakhit:5:8
+oath|守护誓言|⛨|0|skill|common|block:5:8,exhaust:1
+laststand|背水一战|♜|2|attack|rare|lowhit:24:32
+meditate|静心|◉|1|skill|common|block:6:9,energy:1
+renew|重燃|✚|1|skill|uncommon|heal:5:8,exhaust:1
+meteor|陨星|☄|3|attack|rare|hit:38:48,burn:4:7
+fracture|断罪|✷|1|attack|uncommon|vulhit:9:13
+forge|战地锻造|⚒|1|skill|uncommon|tempstr:4:6,draw:1
+resolve|坚忍|▣|1|skill|common|block:10:14,self:2:1
+avalanche|山崩|⚒|2|attack|rare|multi:8:11:3,exhaust:1
+lifeline|生命之线|♥|1|power|rare|turnheal:1:2
+ashblade|灰烬之刃|⚔|1|attack|uncommon|exhit:6:9
+r_sting|淬毒匕首|⚔|1|attack|basic|hit:5:7,venom:4:6
+r_step|影步|◇|1|skill|basic|block:6:9,draw:1
+r_needle|毒针|⚔|0|attack|common|hit:3:5,venom:2:3
+r_flurry|飞刃|⚔|1|attack|common|multi:4:6:3
+r_veil|烟影|◇|1|skill|common|block:7:10,weak:1:2
+r_coat|涂毒|◇|1|skill|common|venom:7:10
+r_dodge|闪避|◇|1|skill|common|block:11:15
+r_scout|窥探|◇|0|skill|common|draw:2:3,exhaust:1
+r_cut|疾切|⚔|1|attack|common|hit:9:12,draw:1
+r_cripple|断筋|⚔|1|attack|common|hit:6:9,weak:2:3
+r_ambush|伏击|⚔|2|attack|common|hit:18:24,vul:1:2
+r_fang|毒牙|⚔|1|attack|common|hit:7:10,venom:3:5
+r_rain|刃雨|⚔|2|attack|uncommon|aoe:13:17
+r_cloud|毒雾|◇|1|skill|uncommon|allvenom:4:6
+r_brew|炼毒|◇|1|skill|uncommon|doublevenom:1,venom:2:4
+r_venge|暗袭|⚔|1|attack|uncommon|venomhit:5:8
+r_toxin|腐蚀|◇|1|skill|uncommon|venom:5:8,strip:8:12
+r_speed|轻装|◇|0|skill|uncommon|energy:1,draw:1:2,exhaust:1
+r_cloak|夜幕|◇|2|skill|uncommon|block:20:26,weak:2:3
+r_chain|连环刃|⚔|1|attack|uncommon|multi:5:7:3
+r_mist|瘴气|◇|1|power|uncommon|venomturn:2:3
+r_reflex|反射神经|◇|1|power|uncommon|drawturn:1:2
+r_blood|嗜血匕首|⚔|1|attack|uncommon|hit:9:12,heal:2:3
+r_stealth|潜行|◇|0|skill|uncommon|block:6:9,draw:1,exhaust:1
+r_execution|毒刑|⚔|2|attack|rare|venomhit:17:24,venom:5:8
+r_plague|疫潮|◇|2|skill|rare|allvenom:10:14
+r_cat|剧毒催化|◇|1|skill|rare|doublevenom:1,doublevenom:1,exhaust:1
+r_night|无月之夜|◇|2|power|rare|poisonblade:3:4
+r_fan|万刃|⚔|2|attack|rare|aoe:23:30,draw:2
+r_escape|绝处逢生|◇|1|skill|rare|block:15:21,energy:1,exhaust:1
+m_spark|电火花|☄|1|attack|basic|hit:5:7,charge:2:3
+m_shell|灵能盾|◇|1|skill|basic|block:7:10,charge:1:2
+m_bolt|闪电矢|☄|1|attack|common|hit:10:13
+m_mana|聚能|◇|1|skill|common|charge:4:6
+m_ice|霜盾|◇|1|skill|common|block:10:13
+m_pulse|脉冲|☄|1|attack|common|chargehit:5:8
+m_read|读符|◇|0|skill|common|draw:1:2,charge:1,exhaust:1
+m_ray|光束|☄|1|attack|common|hit:7:10,vul:1:2
+m_arc|弧光|☄|1|attack|common|aoe:6:9
+m_frost|寒霜|◇|1|skill|common|block:6:9,weak:1:2
+m_ember|火星|☄|1|attack|common|hit:5:8,burn:3:5
+m_flow|导流|◇|1|skill|common|charge:2:3,draw:1
+m_cap|蓄能器|◇|1|power|uncommon|chargeturn:2:3
+m_barrier|晶壁|◇|1|skill|uncommon|chargeblock:6:9
+m_burst|爆裂|☄|2|attack|uncommon|release:12:17
+m_siphon|汲能|◇|0|skill|uncommon|spendenergy:2:3,exhaust:1
+m_nova|环形冲击|☄|2|attack|uncommon|aoe:15:20,charge:2:3
+m_cold|冻结|◇|1|skill|uncommon|block:9:12,weak:2:3
+m_static|静电|☄|1|attack|uncommon|multi:4:6:3,charge:1:2
+m_reserve|备用晶核|◇|1|skill|uncommon|charge:5:7,exhaust:1
+m_cycle|循环|◇|1|power|uncommon|drawturn:1:2
+m_refract|折光|◇|1|skill|uncommon|block:12:17,draw:1
+m_surge|过载|◇|1|skill|uncommon|charge:7:10,self:3:2
+m_meteor|星火|☄|2|attack|uncommon|hit:15:20,burn:5:8
+m_storm|雷暴|☄|2|attack|rare|releaseall:13:18
+m_reactor|永动核心|◇|2|power|rare|chargeturn:4:6
+m_echo|共振|◇|1|skill|rare|doublecharge:1,exhaust:1
+m_prism|棱镜|◇|2|power|rare|blockturn:6:9,chargeturn:2:3
+m_comet|彗星|☄|3|attack|rare|hit:30:40,charge:6:9
+m_reboot|再启动|◇|1|skill|rare|spendenergy:4:6,draw:3:4,exhaust:1
+n_sweep|横扫|⚔|1|attack|common|aoe:7:10
+n_supply|补给|◇|1|skill|common|block:6:9,draw:1
+n_focus|专注|◇|0|skill|common|draw:2,exhaust:1
+n_stun|震慑|⚔|1|attack|uncommon|aoe:8:11,weak:1:2
+n_recover|急救|◇|1|skill|uncommon|heal:4:6,exhaust:1
+n_steady|整备|◇|1|skill|uncommon|block:10:14,energy:1
+n_over|破阵|⚔|2|attack|rare|aoe:20:27
+n_will|坚定意志|◇|1|power|rare|blockturn:4:6`;
+const cards=Object.fromEntries(CARDRAW.split('\n').map(line=>{let [id,name,icon,cost,type,rarity,effects]=line.split('|');return [id,{name,icon,cost:+cost,type,rarity,fx:effects.split(',').map(e=>{let [k,n,u,m]=e.split(':');return {k,n:+n,u:u===undefined?+n:+u,m:+m||1}})}]}));
+for(const line of `d_raise|唤骨|✦|1|skill|basic|summon:5:8
+d_bone|骨刺|⚔|1|attack|basic|bonehit:5:8
+d_grave|墓土|◇|1|skill|common|block:8:11,soul:2:3
+d_shard|碎骨|⚔|1|attack|common|hit:8:11,summon:2:3
+d_guard|骨墙|◇|1|skill|common|summon:7:10
+d_tomb|掘墓|◇|0|skill|common|soul:3:5,exhaust:1
+d_whisper|低语|◇|1|skill|common|soul:4:6,draw:1
+d_reap|收割|⚔|1|attack|common|hit:7:10,soul:3:4
+d_wisp|幽灯|◇|1|skill|common|block:7:10,summon:2:3
+d_bite|骨牙|⚔|1|attack|common|multi:4:6:2
+d_veil|墓雾|◇|1|skill|common|block:6:9,weak:1:2
+d_ritual|夜祭|◇|1|skill|uncommon|sacrifice:5:7,draw:2
+d_spear|亡灵长矛|⚔|2|attack|uncommon|bonehit:13:19
+d_blast|魂爆|⚔|1|attack|uncommon|soulhit:7:11
+d_ward|魂幕|◇|1|skill|uncommon|soulblock:6:10
+d_cairn|白骨碑|◇|2|skill|uncommon|summon:13:17
+d_coven|冥契|◇|1|power|uncommon|summonturn:2:3
+d_lantern|引魂灯|◇|1|power|uncommon|soulturn:2:3
+d_flood|骨潮|⚔|2|attack|uncommon|raiseall:10:15
+d_crypt|地穴|◇|1|skill|uncommon|summon:5:8,block:7:10
+d_banish|驱逐|⚔|1|attack|uncommon|hit:10:14,vul:2:3
+d_echo|亡者回声|◇|0|skill|uncommon|soul:2:3,energy:1,exhaust:1
+d_needle|冥针|⚔|0|attack|uncommon|hit:4:6,soul:2:3
+d_rune|骨符|◇|1|skill|uncommon|summon:4:6,draw:2
+d_pact|交易契约|◇|1|skill|uncommon|self:3:2,soul:7:10
+d_siege|亡者围城|⚔|2|attack|rare|raiseall:18:24,summon:4:6
+d_host|骨军统帅|◇|2|power|rare|summonturn:5:7
+d_well|魂井|◇|2|power|rare|soulturn:5:7
+d_final|归于尘土|⚔|2|attack|rare|soulhit:19:26,exhaust:1
+d_ossuary|万骨殿|◇|2|skill|rare|summon:20:27,exhaust:1
+d_ferry|渡魂|◇|1|skill|rare|soulblock:10:14,draw:2
+d_undying|不息余烬|◇|1|power|rare|summonturn:2:3,blockturn:3:4
+t_coil|电弧模块|◇|1|skill|basic|coil:1,block:3:5
+t_plate|装甲模块|◇|1|skill|basic|plate:1,block:4:6
+t_bolt|螺栓射击|⚔|1|attack|common|hit:9:12
+t_spanner|扳手|⚔|1|attack|common|hit:7:10,draw:1
+t_shell|钢板|◇|1|skill|common|block:10:14
+t_lens|光束模块|◇|1|skill|common|laser:1,block:3:5
+t_wire|接线|◇|0|skill|common|draw:1:2,exhaust:1
+t_pulse|脉冲炮|⚔|1|attack|common|modulehit:5:8
+t_shunt|分流|◇|1|skill|common|block:6:9,evoke:1
+t_flash|电击|⚔|1|attack|common|hit:6:9,weak:1:2
+t_spark|电火|⚔|1|attack|common|hit:5:8,coil:1
+t_calibrate|校准|◇|1|power|uncommon|focus:1:2
+t_double|双线圈|◇|2|skill|uncommon|coil:2
+t_wall|双层钢板|◇|2|skill|uncommon|plate:2
+t_optic|双透镜|◇|2|skill|uncommon|laser:2
+t_launch|弹射|⚔|1|attack|uncommon|hit:8:11,evoke:1
+t_burst|短路|◇|1|skill|uncommon|evoke:2
+t_gear|飞轮|⚔|1|attack|uncommon|multi:5:7:3
+t_tool|工具箱|◇|0|skill|uncommon|energy:1,draw:1:2,exhaust:1
+t_radar|雷达|◇|1|skill|uncommon|block:8:11,draw:2
+t_circuit|回路|◇|1|power|uncommon|coilturn:1
+t_armor|装配线|◇|1|power|uncommon|plateturn:1
+t_beam|光栅|⚔|2|attack|uncommon|aoe:16:21,laser:1
+t_solder|焊接|◇|1|skill|uncommon|block:9:13,plate:1
+t_cap|稳压|◇|1|skill|uncommon|focus:1,draw:1,exhaust:1
+t_rail|轨道炮|⚔|2|attack|rare|modulehit:22:30
+t_over|超频|◇|2|power|rare|focus:3:4
+t_reset|紧急排放|◇|1|skill|rare|evoke:3,draw:2,exhaust:1
+t_factory|自动工厂|◇|2|power|rare|coilturn:1,plateturn:1
+t_prism|光矩阵|◇|2|power|rare|laserturn:1,focus:1:2
+t_mega|巨型电容|◇|2|skill|rare|coil:3,energy:1,exhaust:1
+t_fort|移动堡垒|◇|2|skill|rare|plate:3,block:10:15
+c_regret|悔恨|☠|0|curse|curse|curse:1
+c_doubt|疑惧|☠|0|curse|curse|curse:2
+c_rust|锈蚀|☠|0|curse|curse|curse:3
+c_ash|灰痕|☠|0|curse|curse|curse:4
+c_night|梦魇|☠|0|curse|curse|curse:5
+c_void|空洞|☠|0|curse|curse|curse:6`.split('\n')){let [id,name,icon,cost,type,rarity,effects]=line.split('|');cards[id]={name,icon,cost:+cost,type,rarity,fx:effects.split(',').map(e=>{let [k,n,u,m]=e.split(':');return {k,n:+n,u:u===undefined?+n:+u,m:+m||1}})}}
+const CLASSES={necro:{name:'亡灵召唤师',hp:68,desc:'骨兵代挡伤害并自动攻击；灵魂积累与献祭',sprite:'necro'},tech:{name:'机械师',hp:76,desc:'三槽模块：电弧4伤害、装甲3护甲、光束全体3伤害；专注强化，排放双倍',sprite:'tech'},warrior:{name:'灰烬剑士',hp:80,desc:'力量、护甲、燃烧、浴血与消耗',sprite:'hero'},rogue:{name:'幽影刺客',hp:72,desc:'毒素无视护甲；多段攻击、过牌、虚弱',sprite:'rogue'},mage:{name:'秘术法师',hp:74,desc:'蓄能增幅技能，释放后清空蓄能',sprite:'mage'}};
+function classOf(k){return k.startsWith('d_')?'necro':k.startsWith('t_')?'tech':k.startsWith('c_')?'curse':k.startsWith('r_')?'rogue':k.startsWith('m_')?'mage':k.startsWith('n_')||['strike','guard'].includes(k)?'neutral':'warrior'}
+function chosenClass(){return CLASSES[s?.job||(!s?meta?.job:null)||'warrior']?s?.job||(!s?meta?.job:null)||'warrior':'warrior'}
+function allowedCards(){return Object.keys(cards).filter(k=>classOf(k)===chosenClass()||classOf(k)==='neutral')}
+function className(){return CLASSES[chosenClass()].name}
+const enchantments={edge:{name:'锋刃',desc:'额外造成4伤害',fx:{k:'hit',n:4,u:4,m:1}},ward:{name:'守护',desc:'额外获得4护甲',fx:{k:'block',n:4,u:4,m:1}},echo:{name:'回响',desc:'额外抽1张牌',fx:{k:'draw',n:1,u:1,m:1}}};
+const ench=k=>String(k).split('~')[1]||'';const base=k=>String(k).split('~')[0].replace(/\+$/,'');const upgraded=k=>String(k).split('~')[0].endsWith('+');const info=k=>{let c=cards[base(k)],e=enchantments[ench(k)];return e&&c?{...c,fx:[...c.fx,e.fx]}:c};const cost=k=>Math.max(0,info(k).cost-(upgraded(k)&&['bastion','limit'].includes(base(k))?1:0));
+const labels={venom:'毒素（无视护甲）',allvenom:'全体毒素',charge:'蓄能（上限30）',venomturn:'每回合全体毒素',chargeturn:'每回合蓄能',drawturn:'每回合额外抽牌',poisonblade:'每次攻击施加毒素',hit:'伤害',block:'护甲',vul:'易伤',weak:'虚弱',draw:'抽牌',str:'力量',burn:'燃烧',heal:'回血',energy:'能量',self:'自损生命',strip:'移除敌甲',thorns:'反伤',blockturn:'每回合护甲',blockhit:'每次获得护甲时伤害',strturn:'每回合力量',hurtstr:'失去生命时力量',exblock:'消耗时护甲',exdraw:'消耗时抽牌',burnturn:'每回合敌燃烧',combo:'每连续答对3题力量',turnheal:'每回合回血（本战最多8）',tempstr:'本回合力量'};
+function describe(k){return info(k).fx.map(f=>{let n=upgraded(k)?f.u:f.n;return ({aoe:`全体${n}伤害`,doublevenom:'毒素翻倍',venomhit:`${n}+目标毒素伤害`,doublecharge:'蓄能翻倍（上限30）',chargehit:`${n}+蓄能伤害（不消耗）`,chargeblock:`${n}+蓄能护甲（不消耗）`,release:`${n}+2倍蓄能伤害，清空蓄能`,releaseall:`全体${n}+2倍蓄能伤害，清空蓄能`,spendenergy:`消耗最多${n}蓄能，等量获得能量`,multi:`${f.m}次${n}伤害`,exhaust:'消耗',execute:`${n}伤害，敌血<35%翻倍`,shieldhit:`${n}+当前护甲伤害`,retain:'护甲跨回合保留',doubleblock:'护甲翻倍',doublestr:'力量翻倍',losthit:`${n}+本场失血伤害（额外最多20）`,burnhand:`消耗手中最多${n}张其他卡`,doubleburn:'敌燃烧翻倍',burnhit:`${n}+敌燃烧伤害`,streakhit:`${n}+连续答对数×2伤害（额外最多20）`,lowhit:`${n}伤害，自身血<35%翻倍`,vulhit:`${n}伤害，敌易伤时额外50%`,exhit:`${n}+本场消耗数×3伤害`}[f.k]||`${labels[f.k]||f.k} ${n}`)}).join('；')}
+const monsters=[['苔泥史莱姆','slime',29,[['攻',6],['盾',5],['攻',9]]],['洞穴蝙蝠','bat',34,[['攻',8],['攻',5],['攻',12]]],['骸骨卫兵','skel',42,[['盾',8],['攻',12],['攻',7]]],['荆棘魔菇','mush',48,[['攻',7],['盾',10],['攻',15]]],['深渊眼魔','eye',54,[['攻',12],['强',2],['攻',10]]],['熔岩魔像','golem',66,[['盾',12],['攻',16],['攻',12]]],['黑甲骑士','knight',78,[['攻',15],['盾',15],['强',3],['攻',19]]],['灰烬之龙','dragon',132,[['攻',16],['盾',18],['强',3],['攻',23]]],['吞噬母体','slime',144,[['攻',13],['分裂',0],['攻',22]]],['镜面审判者','eye',115,[['攻',14],['镜',0],['攻',20]]]];
+monsters.push(
+ ['腐根守卫','root',49,[['盾',9],['攻',13],['强',1]]],
+ ['荆棘巨兽','thorn',81,[['攻',10],['盾',14],['攻',16]]],
+ ['枯木之王','rootking',120,[['盾',14],['强',2],['攻',20],['攻',13]]],
+ ['熔火小鬼','imp',65,[['攻',12],['诅',2],['攻',17]]],
+ ['熔岩猎犬','hound',73,[['攻',14],['强',2],['攻',18]]],
+ ['熔炉守卫','furnace',105,[['盾',17],['攻',22],['强',2]]],
+ ['铸铁暴君','tyrant',168,[['盾',22],['攻',20],['强',3],['攻',27]]],
+ ['虚空幽魂','ghost',91,[['诅',2],['攻',18],['吸',12]]],
+ ['深渊蜘蛛','spider',94,[['攻',15],['诅',2],['攻',22]]],
+ ['星陨巨像','star',126,[['盾',20],['强',3],['攻',24]]],
+ ['虚空君主','voidking',210,[['诅',2],['攻',25],['吸',18],['强',3],['攻',32]]]);
+const ACTS=[{name:'腐朽森林',en:'I · FOREST',normal:[0,1,3,10],elite:[11],boss:[8,12],events:[0,2,3,6]}, {name:'熔岩地宫',en:'II · FURNACE',normal:[2,5,13,14],elite:[15,6],boss:[7,16],events:[1,4,7,8]}, {name:'虚空高塔',en:'III · VOID',normal:[4,17,18],elite:[19],boss:[9,20],events:[5,9,10,11]}];
+const actInfo=()=>ACTS[(s?.act||1)-1];const totalFloor=()=>((s?.act||1)-1)*11+(s?.floor||0);const actBoss=a=>sh(ACTS[a-1].boss)[0];
+function actStrip(){return '<div class="actbar">'+ACTS.map((a,i)=>`<span class="${i+1===(s?.act||1)?'active':i+1<(s?.act||1)?'cleared':''}">${['I','II','III','IV'][i]} ${a.name}</span>`).join('')+'</div>'}
+const $=id=>document.getElementById(id), sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+let progress={},s=null,quiz=null,msg='',clock=0;try{progress=JSON.parse(v2Storage.getItem(slot('spireWords'))||'{}');s=JSON.parse(v2Storage.getItem(slot('spireRunV2'))||'null');quiz=JSON.parse(v2Storage.getItem(slot('spireQuizV2'))||'null');clock=Number(v2Storage.getItem(slot('spireClock'))||0)}catch(e){}if(s&&!s.map)s=null;
+function save(){try{v2Storage.setItem(slot('spireWords'),JSON.stringify(progress));v2Storage.setItem(slot('spireRunV2'),JSON.stringify(s));v2Storage.setItem(slot('spireQuizV2'),JSON.stringify(quiz));v2Storage.setItem(slot('spireClock'),String(clock))}catch(e){}}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const BANKKEY=slot('spireBankV6'), STUDYKEY=slot('spireStudyV6');
+let study={dailyNew:100,sessionSize:50,auto:true};try{Object.assign(study,JSON.parse(v2Storage.getItem(STUDYKEY)||'{}'));mode=study.mode||'smart'}catch(e){}
+function cacheBank(a){try{v2Storage.setItem(BANKKEY,JSON.stringify(a));return true}catch(e){return false}}
+function normalizeBank(data){let a=Array.isArray(data)?data:data.words;if(!Array.isArray(a))throw Error('词库格式错误');let m=new Map();for(let x of a){if(!x||typeof x!=='object')continue;let w=String(Array.isArray(x)?x[0]:(x.word||x.w||'')).trim().toLowerCase();let t=Array.isArray(x)?String(x[3]||'').trim():Array.isArray(x.translations)?(x.translations.filter(v=>!String(v).startsWith('[')).join('；')||x.translations.join('；')):String(x.t||x.translation||'').trim();if(/^[a-z][a-z'. -]*$/.test(w)&&t&&!['__proto__','constructor','prototype'].includes(w))m.set(w,{w,t,p:String(Array.isArray(x)?x[1]||'':x.phonetic||x.p||'')})}if(m.size<100)throw Error('词库不完整');return [...m.values()]}
+function loadBank(data,quiet=false){words=normalizeBank(data);let cached=cacheBank(words);bank=config.name+' · '+words.length+' 词 · '+(cached?'已缓存':'未缓存');if(!quiet)render()}
+
+try{let a=JSON.parse(v2Storage.getItem(BANKKEY)||'null');if(a?.length>=100)loadBank(a,true)}catch(e){}
+try{let a=JSON.parse(document.getElementById('spire-embedded-bank').textContent);let b=Array.isArray(a)?(bankId==='cet4'?a:null):a?.[bankId];if(b?.length>=TARGET&&words.length<TARGET)loadBank(b,true)}catch(e){}
+let bankLoading=false;async function online(){if(bankLoading)return;bankLoading=true;let previous=bank;bank='正在连接词库…';render();for(let u of ["./"+config.path,SOURCE,'https://cdn.jsdelivr.net/gh/'+config.repo+'@main/'+config.file,'https://fastly.jsdelivr.net/gh/'+config.repo+'@main/'+config.file]){try{let ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6500);let r;try{r=await fetch(u,{signal:ctl.signal})}finally{clearTimeout(timer)}if(!r.ok)continue;let data=await r.json();if(normalizeBank(data).length<TARGET)continue;loadBank(data);bankLoading=false;return}catch(e){}}bankLoading=false;bank=previous+' · 联网失败，可导入';render()}
+
+const roomNames={normal:'⚔ 战斗',elite:'◆ 精英',rest:'♨ 篝火',shop:'◇ 商店',event:'? 事件',boss:'♛ 首领'};
+const relics={heart:'再生之心：战后回血6',battery:'余烬：首回合+1能量',shield:'石符：每回合+3护甲',coin:'金羽：战后额外10金币',edge:'磨石：开战力量+2',ember:'火种瓶：开战燃烧5'};
+function mapGen(){return Array.from({length:11},(_,i)=>i===10?['boss','boss','boss']:i===0?['normal','normal','normal']:i===9?sh(['rest','rest','shop']):sh(i===2||i===5||i===8?['elite','normal','rest']:i===3||i===7?['shop','event','normal']:['normal','event',i>2?'elite':'normal']))}
+function newRun(){let job=CLASSES[meta.job]?meta.job:'warrior';let setup=job==='rogue'?{deck:['strike','strike','strike','guard','guard','guard','r_sting','r_sting','r_step']}:job==='mage'?{deck:['strike','strike','strike','guard','guard','guard','m_spark','m_spark','m_shell']}:job==='necro'?{deck:['strike','strike','strike','guard','guard','guard','d_raise','d_raise','d_bone']}:job==='tech'?{deck:['strike','strike','strike','guard','guard','guard','t_coil','t_coil','t_plate']}:loadouts[meta.loadout]||loadouts.classic;let difficulty=meta.difficulty;let health=CLASSES[job].hp+(difficulty==='practice'?10:difficulty==='challenge'?-5:0);s={job,hp:health,max:health,act:1,floor:0,col:1,deck:[...setup.deck],gold:35,relic:[],difficulty,loadout:meta.loadout,id:Date.now()+'-'+Math.random().toString(36).slice(2),phase:'map',tier:meta.runMode==='ascend'?Math.min(maxTier(),Math.max(1,meta.tier||1)):0,modifier:meta.runMode==='daily'?dailyRule().id:null,dailyDate:meta.runMode==='daily'?dayKey():null,potions:['guard'],right:0,total:0,seen:[],wrong:[],map:mapGen(),boss:actBoss(1),route:[],removeCost:45};s.keys=[];s.deepRoute=meta.wins>0;s.relic.push(START_RELIC[job]);applyStartRules();quiz=null;msg='';save();render()}
+function avail(c){return s.floor===0||Math.abs(c-s.col)<=1||s.floor===10}
+function pickRoom(c){if(s.phase!=='map'||!avail(c)||s.floor>=11)return;let type=s.map[s.floor][c];s.col=c;s.route.push(c);s.floor++;if(type==='rest'||type==='shop'||type==='event'){s.phase=type;if(type==='shop'){s.stock=rewardPool(4);s.removed=false;s.potionBought=false;s.enchantedHere=false}if(type==='event'){s.event=sh(actInfo().events)[0];s.eventUpgrade=false};save();render();return}startBattle(type)}
+function startBattle(type){let pool=actInfo();let choices=type==='elite'?pool.elite:pool.normal;let i=type==='boss'?s.boss:sh(type==='normal'&&s.floor<=2?choices.slice(0,2):choices)[0];let m=monsters[i];s.enemy=i;s.elite=type==='elite';s.ehp=Math.round((m[2]+(type==='boss'?0:Math.floor((s.floor-1)/2)*3))*rules(s).hp);s.emax=s.ehp;s.eBlock=0;s.ePower=0;s.venom=0;s.charge=0;s.minions=0;s.souls=0;s.modules=[];s.focus=0;s.burn=s.relic.includes('ember')?5:0;s.vuln=0;s.weak=0;s.playerWeak=0;s.str=s.relic.includes('edge')?2:0;s.tempstr=0;s.turn=0;s.pile=sh(s.deck);s.discard=[];s.hand=[];s.ex=[];s.powers={};s.lost=0;s.sustain=0;s.streak=0;s.block=0;s.mirror=false;s.split=false;s.phase='battle';initGroup(type,choices);relicStart();msg=s.group?'两名敌人出现！点击敌方切换目标。':'新的敌人出现！';turnStart();if(s.ehp<=0&&!advanceEnemy()){win();return}save();render()}
+
+/* Lexis Spire V2.0 alpha — adapted from Slay the Web, oskarrough and contributors.
+ * https://github.com/oskarrough/slaytheweb
+ * src/game/actions.js (drawCards, discardHand, useCardActions, removeHealth)
+ * src/game/action-manager.js (FIFO dispatch concept)
+ * Modified 2026-11-29: mutable Lexis state adapter, retained pile ordering,
+ * nine-card cap, per-target effects and no undo/redo to protect study results.
+ * Licensed under AGPL-3.0; see LEXIS-V2-LICENSE.txt and LEXIS-V2-NOTICES.txt.
+ */
+const STWEngine=(()=>{
+  const actions={
+    drawCards(state,{amount}){
+      // Draw as many as possible, recycling discards only when necessary.
+      let remaining=Math.min(Math.max(0,amount),9-state.hand.length);
+      while(remaining>0){
+        if(!state.pile.length){state.pile=sh(state.discard);state.discard=[];}
+        if(!state.pile.length)break;
+        const count=Math.min(remaining,state.pile.length);
+        const newCards=state.pile.splice(state.pile.length-count,count).reverse();
+        state.hand=state.hand.concat(newCards);remaining-=count;
+      }
+      return state;
+    },
+    discardHand(state){state.hand.forEach(card=>state.discard.push(card));state.hand=[];return state;},
+    removeHealth(state,{amount=0}){
+      // Upstream removeHealth block settlement, adapted to Lexis's current enemy.
+      // Vulnerable and weak are applied once in Lexis damage(), not here.
+      const amountAfterBlock=state.eBlock-Math.max(0,amount);
+      if(amountAfterBlock<0){state.eBlock=0;state.ehp+=amountAfterBlock;}
+      else state.eBlock=amountAfterBlock;
+      return state;
+    },
+    cardEffect(state,{fx,key}){effect(fx,key);return state;}
+  };
+  function useCardActions(state,{card,key}){
+    if(!card.fx)return state;
+    // The FIFO queue dispatches each action in data order; Lexis retains its
+    // existing effect implementations and synchronous animation/save boundary.
+    let nextState=state;
+    const future=card.fx.map(fx=>({type:'cardEffect',parameter:{fx,key}}));
+    while(future.length){const action=future.shift();nextState=actions[action.type](nextState,action.parameter);}
+    return nextState;
+  }
+  return {actions,useCardActions};
+})();
+
+function draw(n){STWEngine.actions.drawCards(s,{amount:n})}
+function heal(n){s.hp=clamp(s.hp+n,0,s.max)}
+function power(k){return s.powers[k]||0}
+function hurt(n){n=Math.min(s.hp,n);s.hp-=n;s.lost+=n;if(n)s.str+=power('hurtstr')}
+function direct(n){STWEngine.actions.removeHealth(s,{amount:n})}
+function damage(n){direct(Math.max(0,Math.round((n+s.str+s.tempstr)*(s.vuln?1.5:1)*(s.playerWeak>0?.75:1))))}
+function block(n){if(n<=0)return;s.block+=n;if(power('blockhit'))direct(power('blockhit'))}
+function exhaust(k){s.ex.push(k);block(power('exblock'));draw(power('exdraw'))}
+function turnStart(){s.turn++;s.energy=3+(s.modifier==='surge'&&s.turn===1?1:0)+(s.relic.includes('battery')&&s.turn===1?1:0);if(!power('retain'))s.block=0;s.tempstr=0;s.str+=power('strturn');s.burn+=power('burnturn');let regen=Math.min(power('turnheal'),Math.max(0,8-(s.sustain||0)));let before=s.hp;heal(regen);s.sustain=(s.sustain||0)+s.hp-before;block(power('blockturn')+(s.relic.includes('shield')?3:0));s.charge=Math.min(30,(s.charge||0)+power('chargeturn'));if(power('venomturn'))eachEnemy(()=>{s.venom=(s.venom||0)+power('venomturn')});draw(5+power('drawturn'));specialTurn()}
+function intent(){let a=s.enemy===8&&s.split?[['攻',18],['攻',25],['盾',10]]:monsters[s.enemy][3];let [kind,n]=a[(s.turn-1)%a.length];if(s.turn>=10){kind='攻';n=Math.max(n,14)+2*(s.turn-9)}if(kind==='攻'||kind==='吸')n=Math.max(1,Math.round(n*rules(s).atk*(s.group?.72:1)));return [kind,n]}
+function endTurn(){if(quiz||s.phase!=='battle')return;curseEnd();if(s.hp<=0){s.phase='dead';finishRun();save();render();return}minionAttack();if(s.ehp<=0&&!advanceEnemy()){win();return}s.playerWeak=Math.max(0,(s.playerWeak||0)-1);let foes=[enemySnapshot(),...(s.reserves||[])],survivors=[],logs=[];for(let e of foes){if(e.ehp<=0)continue;loadEnemy(e);let [kind,n]=intent();s.eBlock=0;if(s.burn>0){s.ehp-=s.burn;s.burn--}if(s.venom>0){s.ehp-=s.venom;s.venom--}if(s.ehp<=0)continue;let name=monsters[s.enemy][0];if(kind==='攻'||kind==='吸'){let raw=Math.max(0,Math.floor((n+s.ePower)*(s.weak?.75:1))),absorbed=Math.min(s.block,raw);s.block-=absorbed;let d=raw-absorbed;if(s.minions>0){let take=Math.min(d,s.minions);s.minions-=take;d-=take;}hurt(d);if(kind==='吸')s.ehp=Math.min(s.emax,s.ehp+Math.ceil(d/2));if(power('thorns'))direct(power('thorns'));logs.push(name+' '+d+'伤害')}else if(kind==='诅'){s.playerWeak=(s.playerWeak||0)+n;logs.push(name+' 施加虚弱')}else if(kind==='盾'){s.eBlock=n;logs.push(name+' 格挡')}else if(kind==='强'){s.ePower+=n;logs.push(name+' 力量+'+n)}else if(kind==='镜'){s.mirror=true;logs.push(name+' 镜面反制')}else if(kind==='分裂'){if(!s.split&&s.ehp<s.emax*.75){s.split=true;s.ehp=Math.min(s.emax,s.ehp+20)}else s.eBlock=10;logs.push(name+' 分裂准备')}s.vuln=Math.max(0,s.vuln-1);s.weak=Math.max(0,s.weak-1);if(s.ehp>0)survivors.push(enemySnapshot());if(s.hp<=0)break}msg=logs.join(' · ')||'燃烧击败敌人。';STWEngine.actions.discardHand(s);if(s.hp<=0){s.phase='dead';finishRun()}else if(!survivors.length){s.reserves=[];win();return}else{loadEnemy(survivors.shift());s.reserves=survivors;turnStart();if(s.ehp<=0&&!advanceEnemy()){win();return}}save();render()}
+
+function play(i){if(quiz||s.phase!=='battle')return;let key=s.hand[i];if(!key||classOf(base(key))==='curse'||cost(key)>s.energy)return;quiz={...question(),i,key,done:false};save();render()}
+function eachEnemy(fn){fn();let current=enemySnapshot();s.reserves=(s.reserves||[]).map(e=>{if(e.ehp<=0)return e;loadEnemy(e);fn();return enemySnapshot()});loadEnemy(current)}
+function effect(f,k){let n=upgraded(k)?f.u:f.n;switch(f.k){case'summon':summon(n);break;case'soul':s.souls=Math.min(30,(s.souls||0)+n);break;case'soulhit':damage(n+(s.souls||0)*2);s.souls=0;break;case'soulblock':block(n+(s.souls||0)*2);s.souls=0;break;case'bonehit':damage(n+(s.minions||0));break;case'sacrifice':{let z=Math.min(s.minions||0,n);s.minions-=z;s.souls=Math.min(30,(s.souls||0)+z);break}case'raiseall':eachEnemy(()=>damage(n+Math.floor((s.minions||0)/2)));break;case'coil':channel('coil',n);break;case'plate':channel('plate',n);break;case'laser':channel('laser',n);break;case'focus':s.focus=Math.min(8,(s.focus||0)+n);break;case'evoke':for(let i=0;i<n;i++)evoke();break;case'modulehit':damage(n+4*(s.modules||[]).length);break;case'curse':break;case'hit':damage(n);break;case'aoe':eachEnemy(()=>damage(n));break;case'venom':s.venom=(s.venom||0)+n;break;case'allvenom':eachEnemy(()=>{s.venom=(s.venom||0)+n});break;case'doublevenom':s.venom=(s.venom||0)*2;break;case'venomhit':damage(n+(s.venom||0));break;case'charge':s.charge=Math.min(30,(s.charge||0)+n);break;case'doublecharge':s.charge=Math.min(30,(s.charge||0)*2);break;case'chargehit':damage(n+(s.charge||0));break;case'chargeblock':block(n+(s.charge||0));break;case'release':{let q=s.charge||0;s.charge=0;damage(n+q*2);break}case'releaseall':{let q=s.charge||0;s.charge=0;eachEnemy(()=>damage(n+q*2));break}case'spendenergy':{let q=Math.min(n,s.charge||0);s.charge=(s.charge||0)-q;s.energy+=q;break}case'block':block(n);break;case'vul':s.vuln+=n;break;case'weak':s.weak+=n;break;case'draw':draw(n);break;case'str':s.str+=n;break;case'burn':s.burn+=n;break;case'heal':heal(n);break;case'energy':s.energy+=n;break;case'self':hurt(n);break;case'strip':s.eBlock=Math.max(0,s.eBlock-n);break;case'multi':for(let i=0;i<f.m;i++)damage(n);break;case'execute':damage(s.ehp<s.emax*.35?n*2:n);break;case'shieldhit':damage(n+s.block);break;case'doubleblock':block(s.block);break;case'doublestr':s.str*=2;break;case'losthit':damage(n+Math.min(20,s.lost));break;case'burnhand':for(let i=0;i<n&&s.hand.length;i++)exhaust(s.hand.splice(Math.floor(Math.random()*s.hand.length),1)[0]);break;case'doubleburn':s.burn*=2;break;case'burnhit':damage(n+s.burn);break;case'streakhit':damage(n+Math.min(20,s.streak*2));break;case'lowhit':damage(s.hp<s.max*.35?n*2:n);break;case'vulhit':damage(s.vuln?Math.round(n*1.5):n);break;case'tempstr':s.tempstr+=n;break;case'exhit':damage(n+s.ex.length*3);break;case'exhaust':break;default:s.powers[f.k]=(s.powers[f.k]||0)+n}}
+function answer(i,known=false){if(!quiz||quiz.done)return;let q=quiz,w=q.word;if(known){updateWord(w.w,true,true);s.seen.push(w.w);let alternatives=words.filter(x=>eligible(x)&&!rec(x.w)?.known&&!s.seen.slice(-5).includes(x.w));if(!alternatives.length){quiz=null;msg='已标记掌握；没有其他待学词。请重新选牌或切换全词模式。'}else{quiz={...makeQuestion(chooseWord(s.seen.slice(-5))),i:q.i,key:q.key,done:false};msg='已标记掌握；不消耗能量，换一道题。'}save();render();return}let ok=q.choices[i]===q.correct;clock++;updateWord(w.w,ok,known);if(!known){s.total++;if(ok)s.right++;else s.wrong.push(w.w)}s.seen.push(w.w);let k=q.key,c=info(k);s.energy-=cost(k);s.hand.splice(q.i,1);if(ok){if(!known){s.streak++;if(s.streak%3===0)s.str+=power('combo')}STWEngine.useCardActions(s,{card:c,key:k});if(c.type==='attack'&&power('poisonblade'))s.venom=(s.venom||0)+power('poisonblade');if(c.type==='attack'&&s.mirror){hurt(5);s.mirror=false}if(c.type==='power'){}else if(c.fx.some(f=>f.k==='exhaust'))exhaust(k);else s.discard.push(k);msg=known?'标记掌握；技能生效。':'答对！'+c.name+' 生效。'}else{s.streak=0;s.discard.push(k);let mercy=s.difficulty==='practice'?3:0;if(mercy){s.block+=mercy;msg='答错，技能失效；获得3点保底护甲，加入复习。'}else msg='答错，卡牌失效；加入复习。'}q.done=true;q.ok=ok;save();render()}
+function next(){if(!quiz?.done)return;quiz=null;if(s.hp<=0){s.phase='dead';finishRun();save();render();return}if(s.ehp<=0&&!advanceEnemy()){win();return}save();render()}
+function rewardPool(n=3){let pool=allowedCards().filter(k=>cards[k].rarity!=='basic'),a=[];while(a.length<n&&pool.length){let r=Math.random(),rar=r<.13?'rare':r<.48?'uncommon':'common',p=pool.filter(k=>cards[k].rarity===rar);let k=sh(p.length?p:pool)[0];a.push(k);pool=pool.filter(x=>x!==k)}return a}
+function giveRelic(){let r=weightedPick(Object.keys(relics).filter(k=>!s.relic.includes(k)&&!Object.values(START_RELIC).includes(k)&&(!RELIC_JOB[k]||RELIC_JOB[k]===chosenClass())).map(k=>({k,weight:RELIC_JOB[k]?2:1})))?.k;if(r)s.relic.push(r);return r}
+function win(){quiz=null;if(s.elite&&s.act<=3&&s.deepRoute){s.keys=s.keys||[];if(!s.keys.includes(s.act))s.keys.push(s.act)}s.reserves=[];s.group=false;dropPotion();s.gold+=Math.floor(((s.floor===11?85:s.elite?55:28)+(s.relic.includes('coin')?10:0))*((s.tier||0)>=9?.8:1));if(s.relic.includes('heart'))heal(6);s.got=(s.elite||s.floor===11)?giveRelic():null;s.phase=s.floor===11&&(s.act===4||s.act===3&&!deepReady())?'victory':'reward';if(s.phase==='victory')finishRun();s.reward=rewardPool();save();render()}
+function reward(k){if(s.phase!=='reward')return;if(k)s.deck.push(k);if(s.floor===11&&(s.act<3||s.act===3&&deepReady())){s.phase='actClear';save();render()}else leave()}
+function nextAct(){if(s.phase!=='actClear'||s.act>=4||s.act===3&&!deepReady())return;s.act++;s.floor=0;s.col=1;s.map=mapGen();s.route=[];s.boss=actBoss(s.act);s.phase='map';heal(Math.ceil((s.max-s.hp)*(s.act===4?.45:(s.tier||0)>=3?.55:.75)));quiz=null;save();render()}
+function leave(){s.phase='map';save();render()}
+function rest(){heal(Math.ceil(s.max*((s.tier||0)>=5?.22:.3)));leave()}
+function upgrade(i){if(s.phase!=='rest'&&s.phase!=='event')return;if(!s.deck[i]||upgraded(s.deck[i])||classOf(base(s.deck[i]))==='curse')return;s.deck[i]=base(s.deck[i])+'+'+(ench(s.deck[i])?'~'+ench(s.deck[i]):'');leave()}
+function price(k){return {common:45,uncommon:65,rare:90}[info(k).rarity]||40}
+function buy(i){if(s.phase!=='shop')return;let k=s.stock[i];if(!k||s.gold<price(k))return;s.gold-=price(k);s.deck.push(k);s.stock.splice(i,1);save();render()}
+function removeCard(i){if(s.phase!=='shop'||s.removed||s.deck.length<=5||s.gold<s.removeCost||!s.deck[i])return;s.gold-=s.removeCost;s.removeCost+=15;s.deck.splice(i,1);s.removed=true;save();render()}
+const events=[['裂隙祭坛','以血换取力量。','失去10生命，获得随机遗物','获得20金币'],['流浪铁匠','铁匠愿意为旅人打磨武器。','免费强化一张牌','获得30金币'],['古井','泉水似乎能增强体魄。','最大生命+8，恢复8','恢复16生命'],['失落商队','遗落的箱子里有未知宝物。','失去6生命，获得65金币','安全取得20金币'],['灰烬图书馆','残页记录着失传剑术。','获得随机稀有牌','恢复12生命'],['诡秘交易','商人愿以金币换取祝福。','花费40金币，随机遗物','离开'],['苔藓圣坛','森林中有尚未熄灭的微光。','恢复20生命','获得35金币'],['熔炉试炼','火焰能重铸你的兵器。','失去8生命，免费强化一张牌','获得25金币'],['熔岩渡船','渡船人索要金币。','花30金币，最大生命+10并回血10','恢复8生命'],['虚空图书馆','文字从残页中自行浮现。','获得一张随机稀有牌','获得50金币'],['星光泉','星光落在一池清泉之中。','恢复24生命','最大生命+6并回血6'],['最后的誓言','献出代价，迎接最终战。','失去12生命，获得80金币','恢复15生命']];
+function eventChoice(i){if(s.phase!=='event')return;switch(s.event){case 0:if(i===0){if(s.hp<=10)return;hurtEvent(10);giveRelic()}else s.gold+=20;break;case 1:if(i===0){s.eventUpgrade=true;save();render();return}else s.gold+=30;break;case 2:if(i===0){s.max+=8;heal(8)}else heal(16);break;case 3:if(i===0){if(s.hp<=6)return;hurtEvent(6);s.gold+=65}else s.gold+=20;break;case 4:if(i===0)s.deck.push(sh(allowedCards().filter(k=>cards[k].rarity==='rare'))[0]);else heal(12);break;case 5:if(i===0){if(s.gold<40)return;s.gold-=40;giveRelic()}break;case 6:if(i===0)heal(20);else s.gold+=35;break;case 7:if(i===0){if(s.hp<=8||s.eventUpgrade||s.deck.every(k=>upgraded(k)||classOf(base(k))==='curse'))return;hurtEvent(8);s.eventUpgrade=true;save();render();return}else s.gold+=25;break;case 8:if(i===0){if(s.gold<30)return;s.gold-=30;s.max+=10;heal(10)}else heal(8);break;case 9:if(i===0)s.deck.push(sh(allowedCards().filter(k=>cards[k].rarity==='rare'))[0]);else s.gold+=50;break;case 10:if(i===0)heal(24);else{s.max+=6;heal(6)}break;case 11:if(i===0){if(s.hp<=12)return;hurtEvent(12);s.gold+=80}else heal(15);break;case 12:if(i===0){s.deck.push(sh(Object.keys(CURSES))[0]);s.gold+=100}else heal(12);break;case 13:if(i===0){s.deck.push(sh(Object.keys(CURSES))[0]);giveRelic()}else s.gold+=25;break;case 14:if(i===0){let j=s.deck.findIndex(k=>classOf(base(k))==='curse');if(j>=0)s.deck.splice(j,1);else heal(12)}else s.gold+=30;break}leave()}
+function hurtEvent(n){s.hp-=n}
+function card(k,i,action){let c=info(k);return `<button class="card ${c.type} ${c.rarity}" ${action?`onclick="${action}"`:''} ${i!==null&&(s.energy<cost(k)||classOf(base(k))==='curse')?'disabled':''}><div class="line"><span class="cost">${cost(k)}</span><span class="rarity">${{basic:'基础',common:'普通',uncommon:'罕见',rare:'稀有',curse:'诅咒'}[c.rarity]}</span></div><div class="art">${cardArt(k)}</div><b>${c.name}${upgraded(k)?'+':''}${ench(k)?' · '+enchantments[ench(k)].name:''}</b><span class="kind">${{attack:'攻击',skill:'技能',power:'能力',curse:'诅咒'}[c.type]}</span><span class="effect">${esc(describe(k))}</span></button>`}
+function gloss(t){return t.split('；')[0].replace(/^\s*(?:[a-z]+\.)+\s*/i,'').split(/[,，]/).slice(0,3).join('，').trim()||t}
+function pos(t){let m=t.match(/^\s*(vt|vi|v|n|a|adj|adv|prep)\./);return m?m[1].replace(/^(vt|vi)$/,'v').replace(/^adj$/,'a'):''}
+const DAY=86400000, intervals=[0,1,3,7,14,30,60,120];
+function dayKey(){let d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function rec(w){let p=progress[w];if(!p)return null;if(!Number.isFinite(p.level)){p.level=p.known?5:Math.min(3,p.streak||0);p.nextAt=0;p.reviewAt=0;p.lapses=p.wrong||0}return p}
+function reviewDue(p){return p&&((p.nextAt||0)<=Date.now()||(p.due>0&&p.due<=clock))}
+function updateWord(w,ok,known=false){let p=rec(w)||{right:0,wrong:0,streak:0,level:0,lapses:0,firstDay:dayKey()};if(!known){p.tested=true;p.lastResult=ok?'right':'wrong'}if(!p.firstDay)p.firstDay=dayKey();let now=Date.now();if(known){p.known=true;p.level=Math.max(5,p.level);p.nextAt=now+30*DAY;p.due=0}else if(ok){if(p.known)p.level=Math.min(p.level,Math.max(0,Math.min(4,p.right||0)));p.right++;p.streak++;p.known=false;p.level=Math.min(7,p.level+1);p.nextAt=now+(p.level===1?10*60000:intervals[p.level-1]*DAY);p.due=p.level===1?clock+5:0}else{p.wrong++;p.lapses++;p.streak=0;p.known=false;p.level=0;p.nextAt=now+90*1000;p.due=clock+4}p.reviewAt=now;progress[w]=p;return p}
+function eligible(x){return mode==='all'||!basic.has(x.w)||!!progress[x.w]}
+function dueWords(){return words.filter(x=>eligible(x)&&reviewDue(rec(x.w)))}
+function chooseWord(recent=[],reviewOnly=false){let pool=words.filter(eligible),available=pool.filter(x=>!recent.includes(x.w)&&(!rec(x.w)?.known||reviewDue(rec(x.w)))),due=available.filter(x=>reviewDue(rec(x.w))),fresh=available.filter(x=>!progress[x.w]),today=Object.values(progress).filter(p=>p.firstDay===dayKey()).length;
+ if(due.length&&(reviewOnly||!fresh.length||(study.dailyNew>0&&today>=study.dailyNew)||Math.random()<.45)){due.sort((a,b)=>{let pa=rec(a.w),pb=rec(b.w);return (pa.nextAt||0)-(pb.nextAt||0)});return sh(due.slice(0,Math.max(8,Math.ceil(due.length*.2))))[0]}
+ if(fresh.length&&(!reviewOnly&&(study.dailyNew===0||today<study.dailyNew)))return sh(fresh)[0];if(reviewOnly)return null;
+ if(due.length)return sh(due)[0];let existing=available.filter(x=>progress[x.w]&&!rec(x.w).known);if(existing.length)return sh(existing.sort((a,b)=>rec(a.w).level-rec(b.w).level).slice(0,Math.max(10,Math.ceil(existing.length*.25))))[0];let old=pool.filter(x=>progress[x.w]&&!rec(x.w).known);if(old.length)return sh(old)[0];let seen=pool.filter(x=>progress[x.w]);if(seen.length&&study.dailyNew>0&&today>=study.dailyNew)return sh(seen)[0];return sh(available.length?available:pool.length?pool:words)[0]}
+function makeQuestion(word){let reverse=Math.random()<.24&&gloss(word.t).length>1,correct=reverse?word.w:gloss(word.t),choices=[],pool=words.filter(x=>x.w!==word.w&&gloss(x.t)!==gloss(word.t));for(let x of [...sh(pool.filter(x=>pos(word.t)&&pos(x.t)===pos(word.t))),...sh(pool)]){let t=reverse?x.w:gloss(x.t);if(t!==correct&&!choices.includes(t)&&!word.t.includes(t)&&(!reverse||!x.t.includes(gloss(word.t))))choices.push(t);if(choices.length===3)break}return {word,reverse,correct,choices:sh([correct,...choices])}}
+function question(){return makeQuestion(chooseWord(s.seen.slice(-5)))}
+
+function monsterArt(type){let shapes={slime:'<path fill="#76ab7d" d="M11 85Q7 68 28 49Q40 15 64 28Q88 31 95 57Q118 70 111 89Q104 103 60 102Q20 103 11 85Z"/><ellipse cx="44" cy="66" rx="8" ry="11" fill="#1b3631"/><ellipse cx="79" cy="66" rx="8" ry="11" fill="#1b3631"/><path d="M49 83Q61 90 73 83" stroke="#263a34" stroke-width="4" fill="none"/>',bat:'<path fill="#786ca1" d="M58 46Q34 15 4 30L23 48 7 76 36 67 60 92 86 67 115 76 100 48 116 30Q86 15 62 46Z"/><ellipse fill="#393044" cx="60" cy="61" rx="23" ry="32"/><path fill="#aa92c3" d="M40 43L38 12 53 35 69 35 84 12 80 43Z"/><circle cx="51" cy="54" r="5" fill="#f2ba68"/><circle cx="70" cy="54" r="5" fill="#f2ba68"/>',skel:'<path fill="#b9b9a1" d="M24 50Q24 14 60 14Q96 14 96 50Q96 72 77 78L76 91H44L43 78Q24 72 24 50Z"/><path fill="#313738" d="M32 49Q45 35 55 50L52 64H37ZM65 50Q75 35 88 49L83 64H68ZM60 63L54 73H66Z"/><path stroke="#303638" stroke-width="4" d="M50 81V91M60 81V91M70 81V91"/>',mush:'<path fill="#d2b596" d="M44 53H77L86 102H34Z"/><path fill="#a55d70" d="M8 62Q9 15 60 13Q110 15 112 62Q78 73 60 66Q36 73 8 62Z"/><g fill="#e6c5a1"><circle cx="35" cy="44" r="9"/><circle cx="70" cy="30" r="10"/><circle cx="94" cy="51" r="7"/></g><g fill="#44303a"><circle cx="48" cy="79" r="4"/><circle cx="71" cy="79" r="4"/></g>',eye:'<path d="M60 14L75 32 104 19 98 47 116 64 91 76 99 101 72 92 60 111 47 92 21 101 28 76 4 64 22 47 15 19 45 32Z" fill="#745a9a"/><ellipse cx="60" cy="62" rx="39" ry="26" fill="#dfb4ca"/><ellipse cx="60" cy="62" rx="13" ry="24" fill="#22233a"/><circle cx="55" cy="54" r="5" fill="#fff"/>',golem:'<path d="M31 13H85L99 43 91 76 105 102H70L60 82 49 102H15L28 76 20 43Z" fill="#737b78"/><path d="M36 38L53 30 60 55 75 33 86 44 71 72 59 63 48 82" fill="none" stroke="#f68c51" stroke-width="6"/><path d="M37 26H51M70 26H84" stroke="#ffe09e" stroke-width="5"/>',knight:'<path fill="#68737a" d="M33 15H87L99 52 80 79 83 104H37L40 79 21 52Z"/><path fill="#242b31" d="M33 42H87L77 55H43Z"/><path d="M40 47H80" stroke="#e68173" stroke-width="4"/><path d="M14 87L102 19" stroke="#c6c9be" stroke-width="8"/><path d="M17 63L39 87" stroke="#b79a65" stroke-width="7"/>',dragon:'<path d="M50 42L10 12 17 59 1 83 36 75 58 102 81 76 118 84 102 59 110 12 70 42Z" fill="#a6574c"/><path d="M33 56L31 20 47 38 73 38 89 20 86 56 76 84 60 98 44 84Z" fill="#cc7458"/><path d="M40 57L53 62M80 57L67 62" stroke="#ffe1a0" stroke-width="6"/><path d="M49 77L60 86 71 77" stroke="#42252b" stroke-width="5" fill="none"/>'};return `<svg viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg">${shapes[type]}</svg>`}
+
+function sceneArt(){return `<svg class="scene" viewBox="0 0 800 350" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#141526"/><stop offset="1" stop-color="#5b4245"/></linearGradient><radialGradient id="moon"><stop stop-color="#ecc7a2" stop-opacity=".8"/><stop offset="1" stop-color="#dd8661" stop-opacity="0"/></radialGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#45404a"/><stop offset="1" stop-color="#171620"/></linearGradient></defs><path fill="url(#sky)" d="M0 0H800V350H0z"/><circle cx="630" cy="82" r="90" fill="url(#moon)"/><path fill="#252434" d="M0 233V69L57 22 105 67V178L165 132 207 146V90L238 62 278 90V174L341 119 378 159V56L413 18 448 56V165L510 119 549 168V80L590 32 632 80V151L690 120 741 160V64L800 12V233Z"/><g fill="#181923" stroke="#776054" stroke-width="2"><path d="M0 0H100V251H0Z M700 0H800V251H700Z"/><path d="M100 0Q400 310 700 0H660Q400 250 140 0Z"/><path d="M118 0V210H148V0M652 0V210H682V0"/></g><path d="M0 240Q400 213 800 240V350H0Z" fill="url(#floor)"/><g stroke="#a99483" opacity=".17" fill="none"><path d="M0 270H800M0 310H800M0 340H800M400 225L-100 350M400 225L110 350M400 225L280 350M400 225L520 350M400 225L690 350M400 225L900 350"/></g><g fill="#e9a56c" opacity=".7">${Array.from({length:24},(_,i)=>`<circle cx="${(i*137+53)%800}" cy="${(i*47+37)%255}" r="${i%3===0?1.6:.8}"/>`).join('')}</g></svg>`}
+function heroArt(){return `<svg viewBox="0 0 180 190" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#e4ceac"/><stop offset=".4" stop-color="#85828b"/><stop offset=".7" stop-color="#393d4b"/><stop offset="1" stop-color="#ad9585"/></linearGradient><linearGradient id="cape" x2="0" y2="1"><stop stop-color="#ab5846"/><stop offset="1" stop-color="#471e2c"/></linearGradient></defs><ellipse cx="86" cy="179" rx="60" ry="8" fill="#0a0910" opacity=".7"/><path d="M68 51Q29 60 19 171L61 160 99 176 121 98 112 59Z" fill="url(#cape)" stroke="#2e2029" stroke-width="2"/><path d="M74 119L62 168 45 177 72 178 89 132 94 173 115 177 124 168 112 118Z" fill="#363440" stroke="#ac9582" stroke-width="2"/><path d="M59 70L75 56 106 57 126 76 112 121 71 121Z" fill="url(#steel)" stroke="#352e36" stroke-width="3"/><path d="M77 68L91 111 108 68 91 79Z" fill="#4c4550" stroke="#d2a87a" stroke-width="2"/><path d="M59 66L42 76 35 108 52 119 68 91Z M119 65L138 76 145 111 128 120 112 88Z" fill="url(#steel)" stroke="#3d333a" stroke-width="3"/><path d="M69 32L85 12 108 25 115 47 104 65 80 63 65 47Z" fill="url(#steel)" stroke="#302b35" stroke-width="3"/><path d="M68 40L110 40 103 51 76 51Z" fill="#171823"/><path d="M76 44H103" stroke="#ff9b58" stroke-width="3"/><path d="M92 16V39" stroke="#eed6a4" stroke-width="2"/><path d="M125 117L163 30 166 14 151 25 113 110Z" fill="url(#steel)" stroke="#d8bc92" stroke-width="2"/><path d="M106 105L135 119" stroke="#d8ad6b" stroke-width="6"/><path d="M120 115L108 140" stroke="#49303a" stroke-width="7"/><circle cx="107" cy="141" r="4" fill="#d0a66d"/><path d="M41 94Q22 91 18 112L24 143 46 153 62 135 63 108Z" fill="#454650" stroke="#bc9569" stroke-width="3"/><path d="M40 100V141M25 120H55" stroke="#d8ad76" stroke-width="3"/><path d="M77 126H106" stroke="#b89b79" stroke-width="4"/></svg>`}
+function cardArt(k){let c=info(k),fx=c.fx.map(f=>f.k),family=fx.some(x=>x.toLowerCase().includes('burn'))?'fire':fx.some(x=>['self','heal','turnheal','hurtstr','losthit','lowhit'].includes(x))?'blood':fx.some(x=>['block','retain','doubleblock','shieldhit','blockturn','blockhit','exblock','thorns'].includes(x))?'shield':fx.some(x=>['draw','energy','combo','exdraw','burnhand'].includes(x))?'rune':c.type==='power'?'crown':'blade';let pal={fire:['#ed9d4b','#6b272a'],blood:['#e0808b','#551f35'],shield:['#92c2d7','#263f60'],rune:['#b2a8ed','#45345e'],crown:['#f0d28b','#64472e'],blade:['#e0ba91','#653c40']}[family],seed=[...base(k)].reduce((n,v)=>n+v.charCodeAt(0),0),g='a'+base(k)+ (upgraded(k)?'u':'');let shapes={blade:`<g transform="rotate(${seed%21-10} 60 38)"><path d="M29 63L85 10 94 6 90 20 40 72Z" fill="#e4d9c4" stroke="#fff1cc" stroke-width="1"/><path d="M36 66L90 12" stroke="#77798a" stroke-width="2"/><path d="M25 51L49 75" stroke="${pal[0]}" stroke-width="5"/><path d="M32 65L19 78" stroke="#a36b53" stroke-width="5"/></g>`,shield:`<path d="M60 9L92 20 88 52Q80 66 60 77Q40 66 32 52L28 20Z" fill="#354c68" stroke="${pal[0]}" stroke-width="3"/><path d="M60 17L83 26 80 49Q73 61 60 68Q47 61 40 49L37 26Z" fill="#7d98af" stroke="#d3e4e6"/><path d="M60 23V61M43 40H77" stroke="#25344b" stroke-width="5"/>`,fire:`<path d="M62 5Q67 31 83 39Q95 53 81 68Q61 85 42 69Q24 57 42 35Q41 51 51 47Q68 30 62 5Z" fill="#dc6942" stroke="${pal[0]}" stroke-width="2"/><path d="M61 36Q75 52 70 65Q60 76 51 65Q44 56 61 36Z" fill="#ffda86"/>`,blood:`<path d="M60 10Q72 31 88 48Q100 71 75 78Q44 90 32 66Q22 50 60 10Z" fill="#a13e52" stroke="${pal[0]}" stroke-width="2"/><path d="M50 44Q40 61 49 69" fill="none" stroke="#ffc4b2" stroke-width="4" stroke-linecap="round"/>`,rune:`<g fill="none" stroke="${pal[0]}" stroke-width="2"><circle cx="60" cy="42" r="28"/><circle cx="60" cy="42" r="20"/><path d="M60 7L87 60H33Z M60 77L33 24H87Z"/></g><circle cx="60" cy="42" r="8" fill="#eee5ff"/>`,crown:`<path d="M30 25L45 43 60 13 75 43 90 25 82 65H38Z" fill="#b18b50" stroke="${pal[0]}" stroke-width="2"/><path d="M40 56H80" stroke="#f1d79e" stroke-width="4"/><circle cx="60" cy="46" r="6" fill="#b24f56"/>`};return `<svg viewBox="0 0 120 84" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="${g}"><stop stop-color="${pal[1]}"/><stop offset="1" stop-color="#15121d"/></radialGradient></defs><path d="M0 0H120V84H0Z" fill="url(#${g})"/><g stroke="${pal[0]}" opacity=".24" fill="none"><circle cx="60" cy="42" r="38"/><path d="M0 70L120 12M0 12L120 70M60 0V84"/></g><g fill="${pal[0]}" opacity=".6">${Array.from({length:8},(_,i)=>`<circle cx="${(seed+i*31)%120}" cy="${(seed+i*19)%84}" r="${i%3===0?1.6:.8}"/>`).join('')}</g>${shapes[family]}<path d="M4 12V4H15M105 4H116V12M4 72V80H15M105 80H116V72" fill="none" stroke="${pal[0]}" opacity=".7"/></svg>`}
+function enhancedMonster(type){if(type==='knight')return heroArt().replaceAll('#ff9b58','#ff554d').replaceAll('#ab5846','#515067');let original=monsterArt(type);let palettes={slime:['#a1d69f','#38775d'],bat:['#a99acd','#3c294c'],skel:['#eee2bf','#746b64'],mush:['#e5a9b7','#6c374d'],eye:['#c5a2eb','#563b79'],golem:['#b3a89a','#51474e'],dragon:['#f5a17a','#763735']};let [light,dark]=palettes[type]||palettes.dragon;let extra=`<ellipse cx="60" cy="104" rx="49" ry="9" fill="#0d0c15" opacity=".7"/><g fill="${light}" opacity=".55"><circle cx="20" cy="32" r="1.5"/><circle cx="99" cy="24" r="2"/><circle cx="108" cy="77" r="1.2"/></g>`;return original.replace('xmlns="http://www.w3.org/2000/svg">','xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="m'+type+'" x2=".7" y2="1"><stop stop-color="'+light+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient></defs>'+extra).replace(/fill="(#[a-fA-F0-9]{6})"/g,(m,v)=>{return ['#76ab7d','#786ca1','#b9b9a1','#a55d70','#745a9a','#737b78','#a6574c'].includes(v)?'fill="url(#m'+type+')" stroke="'+dark+'" stroke-width="1.5"':m})}
+
+function button(t,act,disabled=false,primary=false){return `<button class="wide ${primary?'primary':''}" onclick="${act}" ${disabled?'disabled':''}>${t}</button>`}
+function deckChoices(act,filter=()=>true){return `<div class="hand">${s.deck.map((k,i)=>filter(k)?card(k,null,`${act}(${i})`):'').join('')}</div>`}
+function mapView(){let icons={normal:'⚔',elite:'◆',rest:'♨',shop:'◇',event:'?',boss:'♛'},lines='',h='<div class="mapwrap"><svg viewBox="0 0 300 725" preserveAspectRatio="none" aria-hidden="true">';for(let r=0;r<10;r++)for(let c=0;c<3;c++)for(let d=0;d<3;d++){if(r===9&&d!==1||r<9&&Math.abs(c-d)>1)continue;let used=r+1<s.floor&&s.route[r]===c&&s.route[r+1]===d;lines+=`<line x1="${50+c*100}" y1="${697-r*66.5}" x2="${50+d*100}" y2="${697-(r+1)*66.5}" stroke="${used?'#e3ba72':'#776453'}" stroke-width="${used?2.5:1}" stroke-dasharray="${used?'0':'3 5'}" opacity="${used?1:.55}"/>`}h+=lines+'</svg><div class="mapgrid">';for(let r=10;r>=0;r--){for(let c=0;c<(r===10?1:3);c++){let col=r===10?1:c,k=s.map[r][col],on=r===s.floor&&avail(col),done=r<s.floor&&s.route[r]===col;h+=`<button class="${k} ${done?'selected':''} ${on?'available':''}" ${on?'':'disabled'} onclick="pickRoom(${col})"><span class="mapicon">${done?'✓':icons[k]}</span><span class="maplabel">${r+1} · ${roomNames[k].slice(2)}</span></button>`}}return h+'</div></div>'}
+function catalog(){ $('app').innerHTML=`<button onclick="render()">← 返回</button><h2>全职业 · ${Object.keys(cards).length} 张卡</h2><p class="small">普通 / 罕见 / 稀有；每张卡可强化一次。</p><div class="catalog">${Object.keys(CLASSES).map(j=>`<h3>${CLASSES[j].name}</h3><div class="hand">${Object.keys(cards).filter(k=>classOf(k)===j).map(k=>card(k,null,'')).join('')}</div>`).join('')}<h3>通用卡</h3><div class="hand">${Object.keys(cards).filter(k=>classOf(k)==='neutral').map(k=>card(k,null,'')).join('')}</div></div>`}
+function render(){let count=Object.keys(progress).length,master=coverage().master;let h=`<div class="top"><div><div class="brand">词塔 <span class="small">V2.0-alpha</span></div><div class="small">${className()} · ${esc(bank)}</div></div><button onclick="showStats()">复习 ${dueWords().length}</button></div>`;if(!s){h+=`<section class="panel hero">${sceneArt()}<div class="eyebrow">Lexis Spire · Three Acts</div><div class="heroart">${heroArt()}</div><h1>${className()}</h1><p>以词为刃，踏上高塔。</p><p>三幕 · 33 层远征 · ${Object.keys(cards).length} 张卡牌 · 6 位首领</p>${actStrip()}${homeProgress()}${button('开始远征','newRun()',false,true)}<div class="secondary">${button('卡牌图鉴','catalog()')}${button('完整词库','online()')}</div></section>`}else{h+=`<section class="panel"><div class="line"><b>♥ ${s.hp}/${s.max}</b><span>🪙 ${s.gold} · ${s.deck.length} 张卡</span><span class="gold">${totalFloor()}/${s.deepRoute?44:33} 层</span></div><div class="hp"><i style="width:${100*s.hp/s.max}%"></i></div></section>`;if(s.phase==='map'){h+=`<section class="panel"><h2>${actInfo().en} · ${actInfo().name}</h2>${actStrip()}<p class="routeinfo">从下往上走；下一层可选择同列或相邻列。亮色按钮为可走节点。</p><p class="small">${difficultyName(s.difficulty)} · 塔顶：${monsters[s.boss][0]}</p>${mapView()}</section>`}else if(s.phase==='rest'){h+=`<section class="panel"><h2>篝火</h2><p>休息或强化一张卡，二选一。</p>${button('休息 · 恢复'+((s.tier||0)>=5?'22':'30')+'%最大生命','rest()',false,true)}${button('附魔卡牌 · 代替本次休息 / 强化','enchantMenu()',s.deck.every(ench))}<h3>强化卡牌（选择一张）</h3>${deckChoices('upgrade',k=>!upgraded(k)&&classOf(base(k))!=='curse')}${s.deck.every(k=>upgraded(k)||classOf(base(k))==='curse')?'<p>所有卡已强化，请休息。</p>':''}</section>`}else if(s.phase==='shop'){h+=`<section class="panel"><h2>流浪商人</h2><div class="hand">${s.stock.map((k,i)=>`<div>${card(k,null,`buy(${i})`)}${button(price(k)+' 金币',`buy(${i})`,s.gold<price(k))}</div>`).join('')}</div><h3>药水 / 附魔</h3>${button('购买随机药水 · 30金币','buyPotion()',s.potionBought||s.gold<30||potionsOf().length>=3)}${button('附魔一张卡 · 35金币','enchantMenu()',s.enchantedHere||s.gold<35||s.deck.every(ench))}<h3>永久删卡 · ${s.removeCost}金币</h3><p class="small">每次访问最多删除一张；最低保留5张。</p>${!s.removed&&s.deck.length>5&&s.gold>=s.removeCost?deckChoices('removeCard'):'<p>当前不可删卡</p>'}${button('离开商店','leave()',false,true)}</section>`}else if(s.phase==='event'){let e=events[s.event];h+=`<section class="panel"><h2>${e[0]}</h2><p>${e[1]}</p>${s.eventUpgrade?deckChoices('upgrade',k=>!upgraded(k)&&classOf(base(k))!=='curse'):button(e[2],'eventChoice(0)',s.event===0&&s.hp<=10||s.event===3&&s.hp<=6||s.event===5&&s.gold<40||s.event===7&&(s.hp<=8||s.deck.every(k=>upgraded(k)||classOf(base(k))==='curse'))||s.event===8&&s.gold<30||s.event===11&&s.hp<=12,false)}${button(e[3],'eventChoice(1)',false,true)}</section>`}else if(s.phase==='battle'){let m=monsters[s.enemy],it=intent(),attack=Math.floor((it[1]+s.ePower)*(s.weak?.75:1));h+=`<section class="panel arena">${sceneArt()}<div class="intent">敌人意图：${it[0]==='攻'?'⚔ 攻击 '+attack:it[0]==='盾'?'⛨ 格挡 '+it[1]:it[0]==='强'?'力量 +'+it[1]:it[0]==='镜'?'镜面反制':it[0]==='诅'?'施加虚弱 '+it[1]:it[0]==='吸'?'汲血 '+(it[1]+s.ePower):'分裂准备'}</div><div class="stage"><div class="fighter">${heroArt()}<span class="figlabel">灰烬剑士</span></div><div class="foe">${enhancedMonster(m[1])}<span class="figlabel">${m[0]}</span></div></div><div class="enemyline"><span>${m[0]} ${s.eBlock?'⛨'+s.eBlock:''}</span><span>${Math.max(0,s.ehp)}/${s.emax}</span></div><div class="hp enemyhp"><i style="width:${clamp(100*s.ehp/s.emax,0,100)}%"></i></div><div class="small">${s.venom?'毒素 '+s.venom+' · ':''}${s.burn?'燃烧 '+s.burn+' · ':''}${s.vuln?'易伤 '+s.vuln+' · ':''}${s.weak?'虚弱 '+s.weak+' · ':''}${s.mirror?'镜面反伤':''}${s.split?'已分裂':''}${s.playerWeak?' · 自身虚弱 '+s.playerWeak:''}</div></section><div class="combatbar"><div class="orb">${s.energy}</div><div><b>⛨ ${s.block}　⚔ ${s.str+s.tempstr}</b><div class="small">护甲 · 力量</div></div><span class="small">第 ${s.turn} 回合${s.turn>=10?' · 狂暴':''}</span></div><div class="status"><span>抽牌 ${s.pile.length}</span><span>弃牌 ${s.discard.length}</span><span>消耗 ${s.ex.length}</span><span>连对 ${s.streak}</span></div><div class="log ${quiz?.done?(quiz.ok?'green':'red'):''}">${esc(msg)}</div>`;if(quiz){h+=`<section class="panel quizpanel"><div class="small">${info(quiz.key).name} · ${quiz.reverse?'选对应英文':'选择正确释义'}</div><div class="word">${esc(quiz.reverse?gloss(quiz.word.t):quiz.word.w)}</div><div class="small">${esc(quiz.reverse?'':quiz.word.p)}</div>${quiz.done?`<p class="${quiz.ok?'green':'red'}">${quiz.ok?'技能生效':'正确答案：'+esc(quiz.correct)}</p><p>${esc(quiz.word.w)} · ${esc(quiz.word.t)}</p>${button('继续','next()',false,true)}`:`<div class="opts">${quiz.choices.map((a,i)=>`<button onclick="answer(${i})"><span class="letter">${String.fromCharCode(65+i)}</span>${esc(a)}</button>`).join('')}</div>${button('太简单 · 换题（不出牌）','answer(-1,true)')}`}</section>`}else h+=`<div class="small">手牌 ${s.hand.length} 张 · 左右滑动查看</div><div class="hand battlehand">${s.hand.map((k,i)=>card(k,i,`play(${i})`)).join('')}</div><button class="wide endturn" onclick="endTurn()">结束回合 →</button>`;if(Object.keys(s.powers).length)h+=`<p class="small">能力：${Object.entries(s.powers).map(([k,v])=>(labels[k]||k)+' '+v).join(' · ')}</p>`}else if(s.phase==='reward'){h+=`<section class="panel rewardpanel"><h2 class="gold">${s.floor===11?'章节首领已击败':'战斗胜利'}</h2><p>${s.got?'获得遗物：'+relics[s.got]+'。':''}三选一，或跳过。</p><div class="hand">${s.reward.map(k=>card(k,null,`reward('${k}')`)).join('')}</div>${button('跳过奖励','reward(null)')}</section>`}else if(s.phase==='actClear'){h+=`<section class="panel act-transition">${pixel('crown')}<h2>${actInfo().name} · 已征服</h2><p>下一幕：${ACTS[s.act].name}</p><p>保留牌组、遗物和金币，恢复${s.act===3?'45':(s.tier||0)>=3?'55':'75'}%已损失生命。</p>${actStrip()}${button(s.act===3?'进入隐藏第四幕':'进入下一幕','nextAct()',false,true)}${s.act===3?button('结束远征 · 结算胜利','declineDeep()'):''}</section>`}else h+=`<section class="panel"><h2>${s.phase==='victory'?'登塔成功！':'远征结束'}</h2><p>第 ${totalFloor()} 层 · 答对 ${s.right}/${s.total} · 错词 ${new Set(s.wrong).size}</p>${runSummary()}${button('返回营地','backCamp()',false,true)}</section>`;h+=`<details><summary>牌组与遗物</summary><div class="hand">${s.deck.map(k=>card(k,null,'')).join('')}</div><p>${s.relic.map(k=>relics[k]).join(' · ')||'暂无遗物'}</p></details>`}h+=`<details><summary>词库设置 · 验证熟练 ${master} 词</summary>${button('联网加载完整词库','online()')}<p>导入 JSON：<input type="file" accept=".json,application/json" onchange="importFile(this)"></p>${button(mode==='all'?'全词模式':'智能过滤基础词',"mode=mode==='all'?'smart':'all';study.mode=mode;saveStudy();render()")}${button('卡牌图鉴','catalog()')}${button('学习中心','showStats()')}<p class="small">词源：${esc(config.source)}。社区整理词表，非官方大纲认证。完整来源词库首次联网或导入后缓存，内置精选词可离线使用。词汇记录沿用旧版，本局进度独立。</p>${s?button('保存并返回营地','pauseRun()'):''}</details>`;$('app').innerHTML=h}
+function importFile(el){let f=el.files[0];if(!f)return;f.text().then(t=>{let d=JSON.parse(t);let hint=d?.meta?.id||d?.name||'';if((/gaokao|高考/i.test(hint)&&bankId!=='gaokao')||(/CET-?4|四级/i.test(hint)&&bankId!=='cet4'))throw Error('请先切换到对应词库');loadBank(d)}).catch(e=>{bank='导入失败 · '+words.length+' 词';render()})}
+function saveStudy(){try{v2Storage.setItem(STUDYKEY,JSON.stringify(study))}catch(e){}}
+let studySession=null;
+function showStats(){studySession=null;let due=dueWords(),active=words.filter(x=>progress[x.w]),master=active.filter(x=>{let p=rec(x.w);return p.level>=5&&!p.known&&p.right>=5}),today=Object.values(progress).filter(p=>p.firstDay===dayKey()).length;let items=active.sort((a,b)=>(rec(a.w).nextAt||0)-(rec(b.w).nextAt||0)).slice(0,80);$('app').innerHTML=`<button onclick="render()">← 返回远征</button><h2>学习中心</h2>${coveragePanel()}<p class="small">${esc(bank)} · 基础词${mode==='all'?'参与':'默认跳过'}</p><section class="panel"><div class="studygrid"><div><b>${due.length}</b><span>到期复习</span></div><div><b>${active.length}</b><span>已学习</span></div><div><b>${master.length}</b><span>较熟练</span></div></div><p>今日新词 ${today} / ${study.dailyNew===0?'不限':study.dailyNew}</p><div class="hp"><i style="width:${Math.min(100,study.dailyNew===0?0:100*today/study.dailyNew)}%"></i></div>${studyControls()}${button('开始到期复习 · 最多'+sessionLabel(),'beginStudy()',!due.length,true)}${button('未学词探索 · '+sessionLabel(),'beginFresh()',!words.some(x=>eligible(x)&&!progress[x.w]))}${button('错词特训 · 最多'+sessionLabel(),'beginStudy(true)',!active.some(w=>rec(w.w).lapses>0))}<p class="small">答错90秒或4次作答后可复习；首次答对10分钟或5次作答后复查，之后延长至1、3、7、14、30、60天。标记简单：30天后复查。</p></section><section class="panel"><h3>词库管理</h3>${button('联网同步完整词库','online()')}<a href="${SOURCE}" target="_blank" rel="noopener" style="color:#dcc38d">打开原始 JSON（可下载后导入）</a><p>导入：<input type="file" accept=".json,application/json" onchange="importFile(this)"></p><p>${button(mode==='all'?'切换智能过滤':'切换全词模式',"mode=mode==='all'?'smart':'all';study.mode=mode;saveStudy();showStats()")}</p><button onclick="exportStudy()">导出学习记录</button></section><h3>最近到期 / 学习记录</h3>${items.map((x,i)=>{let p=rec(x.w);return `<div class="panel wordrow"><div class="line"><b>${esc(x.w)}</b><span class="small">Lv.${p.level} · 错${p.lapses||0}次</span></div><p>${esc(x.t)}</p><div class="line"><span class="small">${reviewDue(p)?'现在复习':new Date(p.nextAt).toLocaleString()}</span><button data-word="${esc(x.w)}" onclick="resetWord(this.dataset.word)">重学</button></div></div>`}).join('')||'<p>还没有学习记录。</p>'}`}
+function resetWord(w){delete progress[w];save();showStats()}
+function exportStudy(){let b=new Blob([JSON.stringify({progress,clock,study,meta,bankId},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lexis-study-'+bankId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function beginStudy(wrong=false){let pool=wrong?words.filter(x=>rec(x.w)?.lapses>0):dueWords();if(!pool.length)return;studySession={queue:sh(pool).slice(0,sessionLimit(pool.length)),i:0,right:0,q:null};studyNext()}
+function studyNext(){let z=studySession;if(!z)return;if(z.i>=z.queue.length){$('app').innerHTML=`<section class="panel"><h2>复习完成</h2><p>${z.right}/${z.queue.length} 答对 · 学习进度已保存</p>${button('返回学习中心','showStats()',false,true)}</section>`;return}z.q=makeQuestion(z.queue[z.i]);drawStudy()}
+function drawStudy(){let z=studySession,q=z.q;$('app').innerHTML=`<button onclick="showStats()">← 结束复习</button><section class="panel quizpanel"><div class="line small"><span>独立复习</span><span>${z.i+1}/${z.queue.length}</span></div><div class="word">${esc(q.reverse?gloss(q.word.t):q.word.w)}</div><p class="small">${esc(q.reverse?'选择英文':q.word.p)}</p>${q.done?`<p class="${q.ok?'green':'red'}">${q.ok?'正确':'正确答案：'+esc(q.correct)}</p><p>${esc(q.word.w)} · ${esc(q.word.t)}</p>${button('下一词','studySession.i++;studyNext()',false,true)}`:`<div class="opts">${q.choices.map((x,i)=>`<button onclick="studyAnswer(${i})">${esc(x)}</button>`).join('')}</div>`}</section>`}
+function studyAnswer(i){let z=studySession,q=z?.q;if(!q||q.done)return;q.ok=q.choices[i]===q.correct;q.done=true;clock++;updateWord(q.word.w,q.ok);if(q.ok)z.right++;save();drawStudy()}
+
+// Original pixel-art sprites (compact, no external images).
+const sprites={
+hero:[".......ww.......","......wwww......",".....wssssw.....",".....sossso.....",".....ssssss.....","......ssss......","...rrrsssrrr....","..rrrssssser....","..rrssssseer....","..rrsssss.ee....","..rr.ssss..e....","..r..s..s..e....",".....s..s..e....","....ss..ss......","....oo..oo......"],
+slime:["................","................","................",".......gg.......",".....gggggg.....","....gGGGGGGg....","...gGGGGGGGGg...","..gGGwGGwGGGg...","..gGGoGGoGGGg...",".gGGGGGGGGGGGg..",".gGGGGoooGGGGg..","ggggggggggggggg.","................","................","................"],
+bat:["................","................",".p............p.",".pp..........pp.",".ppp..p..p..ppp.",".pPPp.pppp.pPPp.","..pPPpPoPppPPp..","...pppPwwPppp...",".....pPooPp.....","......pPPp......",".......pp.......","................","................","................","................"],
+skel:["......wwww......",".....wwwwww.....",".....wowoww.....",".....wwowww.....","......wowo......",".......ww.......","....wwssssww....","...ww.ssss.ww...","..ww..swws..we..","......swws...e..","......wwww...e..","......w..w...e..","......w..w......",".....ww..ww.....","................"],
+mush:["................",".....rrrrrr.....","...rrrwwrrrr....","..rrwwrrrrwrr...",".rrrrrrrrrrrrr..",".rrrrwrrwrrrrr..","..ooooooooooo...",".....wwwwww.....",".....wowoow.....",".....wwwwww.....","....wwwwwwww....","...wwwwwwwwww...","...oooooooooo...","................","................"],
+eye:[".......p........","....p..p..p.....",".....ppppp......","..pppPPPPPppp...","....PPwwwPP.....","...PPwwowwPP....","...PPwpopwPP....","...PPwwowwPP....","....PPwwwPP.....","..pppPPPPPppp...",".....ppppp......","....p..p..p.....",".......p........","................","................"],
+golem:[".....ssssss.....","....ssrsrss.....","....sssssss.....","..ssssrssssss...",".sssrssrssrsss..",".sssrssssrssss..",".ssssrssrsssss..","..ss.srrss.ss...",".....ssssss.....",".....ss.ss......","....sss.sss.....","....sss.sss.....","...ssss.ssss....","................","................"],
+knight:[".......ss.......","......ssss......",".....ssoss......",".....srrrs......",".....sssss......","...pppsssppp....","..ppsssssspp....","..pssssssspe....","..pssssss..e....","..p.ssss...e....","....ss.ss..e....","....ss.ss.......","...sss.sss......","...ooo.ooo......","................"],
+dragon:[".r............r.",".rr..........rr.",".rRr..r..r..rRr.",".rRRr.rrrr.rRRr.","..rRRrrRrrrRRr..","...rrrRwwRrrr...",".....rRooRr.....","....rrRRRRrr....","...rrrReeRrrr...","......rRRr......",".....rrRRrr.....","....rrr..rrr....","....rr....rr....","................","................"],
+shield:["................",".....wwwwww.....","...wwssssssww...","..wssssssssssw..","..wsssswwssssw..","..wsssswwssssw..","..wsswwwwwwssw..","..wsssswwssssw..","...wssswwsssw...","....wssssssw....",".....wssssw.....","......wssw......",".......ww.......","................","................"],
+blade:["............ww..","...........wws..","..........wws...",".........wws....","........wws.....",".......wws......","......wws.......",".....wws........","..e.wws.........","...ees..........","....eee.........","...rr..e........","..rr............",".oo.............","................"],
+fire:["........r.......",".......rr.......","......rrr.r.....",".....rrrrrr.....","....rrRrrRrr....","....rRRrRRRr....","...rrRReeRRrr...","...rRReeeeRRr...","...rRRewweRRr...","....rRewweRr....",".....rReeRr.....","......rrrr......","................","................","................"],
+blood:[".......r........","......rrr.......",".....rrRrr......","....rrRRRrr.....","...rrRRRRRrr....","...rRRRRRRRr....","..rrRwwRRRRrr...","..rRRwRRRRRRr...","..rRRRRRRRRRr...","...rRRRRRRRr....","....rrrrrrr.....","................","................","................","................"],
+rune:[".......p........","......pwp.......",".....pwowp......","....pwooopw.....","...pwooooowp....","..pwoopppowp....",".pwoooppooowp...","pwooopwpoooowp..",".pwooopp oo wp..".replaceAll(' ', 'o'),"..pwoooooowp....","...pwoooowp.....","....pwoowp......",".....pwwp.......","......pp........","................"],
+crown:["................","..e....e....e...","..ee..eee..ee...","..eee.eee.eee...","..eeeeeeeeeee...","...eewwewwee....","...eeeeeeeee....","...eReeReeRe....","...eeeeeeeee....","...ooooooooo....","................","................","................","................","................"]};
+const colors={w:'#eee8ce',s:'#788898',o:'#202333',r:'#9e3d48',R:'#dc7452',e:'#e8b76b',g:'#275c49',G:'#85b66d',p:'#6b5488',P:'#ab92bc'};
+function pixel(type){let rows=sprites[type]||sprites.hero;return `<svg viewBox="0 0 16 15" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" class="pixel"><g>${rows.map((r,y)=>[...r].map((c,x)=>colors[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${colors[c]}"/>`:'').join('')).join('')}</g></svg>`}
+heroArt=()=>pixel('hero');enhancedMonster=t=>pixel(t);cardArt=k=>{let c=info(k),a=c.fx.map(f=>f.k);return pixel(a.some(x=>/burn/i.test(x))?'fire':a.some(x=>['heal','self','losthit','hurtstr','lowhit'].includes(x))?'blood':a.some(x=>/block|retain|shield|thorn/i.test(x))?'shield':a.some(x=>/draw|energy|combo/i.test(x))?'rune':c.type==='power'?'crown':'blade')};
+sceneArt=()=>`<svg class="scene" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path fill="#1c2332" d="M0 0H160V90H0z"/><path fill="#3d3449" d="M0 24H160V65H0z"/><path fill="#4c3b50" d="M90 8h18v4h8v22h-8v4H90v-4h-8V12h8z"/><path fill="#272b3d" d="M0 18h8v5h10v-7h7v50H0zM37 36h10V24h8v7h8v35H37zM124 16h10v-6h8v6h12v50h-30z"/><path fill="#333845" d="M0 66H160V90H0z"/><path stroke="#494856" d="M0 72H160M0 82H160M20 66v6m35 0v10m48-16v6m22 0v10"/></svg>`;
+// V0.7 presentation layer; wrappers preserve all V0.3 combat rules and save keys.
+let fxPrefs={sound:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches},audioCtx=null;
+try{Object.assign(fxPrefs,JSON.parse(v2Storage.getItem('spireFxPrefs')||'{}'))}catch(e){}
+function fxToggle(key){fxPrefs[key]=!fxPrefs[key];try{v2Storage.setItem('spireFxPrefs',JSON.stringify(fxPrefs))}catch(e){}if(key==='sound'&&fxPrefs.sound)fxSound('click');render()}
+function fxSound(kind){if(!fxPrefs.sound)return;try{let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});let now=audioCtx.currentTime;let sounds={click:[[420,.06,0]],card:[[280,.09,0],[520,.09,.055]],hit:[[105,.13,0],[57,.16,.045]],hurt:[[135,.12,0],[85,.18,.07]],shield:[[440,.12,0],[660,.16,.05]],good:[[523,.1,0],[659,.1,.08],[784,.16,.16]],bad:[[220,.15,0],[155,.2,.10]],win:[[392,.13,0],[523,.13,.12],[659,.13,.24],[784,.32,.36]],draw:[[300,.045,0],[410,.055,.055]]};for(let [freq,dur,delay] of sounds[kind]||sounds.click){let osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),at=now+delay;osc.type=['hit','hurt','bad'].includes(kind)?'triangle':'sine';osc.frequency.setValueAtTime(freq,at);if(kind==='hit'||kind==='hurt')osc.frequency.exponentialRampToValueAtTime(freq*.55,at+dur);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.085,at+.012);gain.gain.exponentialRampToValueAtTime(.0001,at+dur);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(at);osc.stop(at+dur+.02)}}catch(e){}}
+function fxElement(cls,side,text,color){let arena=document.querySelector('.arena'),target=arena?.querySelector(side==='hero'?'.fighter':'.foe');if(!arena||!target)return null;let a=arena.getBoundingClientRect(),b=target.getBoundingClientRect(),el=document.createElement('span');el.className=cls;el.style.setProperty('--x',`${b.left-a.left+b.width/2}px`);el.style.setProperty('--y',`${b.top-a.top+b.height*.42}px`);el.style.setProperty('--c',color||'#ffd18a');el.textContent=text||'';arena.append(el);setTimeout(()=>el.remove(),1600);return el}
+function fxBurst(side,color){if(!fxPrefs.motion)return;for(let i=0;i<12;i++){let e=fxElement('fx-particle',side,'',color);if(e){let a=i*Math.PI/6,r=27+Math.random()*48;e.style.setProperty('--dx',Math.cos(a)*r+'px');e.style.setProperty('--dy',Math.sin(a)*r+'px')}}}
+function fxActor(side,cls){if(!fxPrefs.motion)return;let el=document.querySelector(side==='hero'?'.fighter':'.foe');if(el){el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),500)}}
+function fxDeal(){if(!fxPrefs.motion)return;document.querySelectorAll('.battlehand > *').forEach((el,i)=>{el.classList.add('fx-deal');el.style.setProperty('--delay',Math.min(i,7)*45+'ms');setTimeout(()=>el.classList.remove('fx-deal'),850)})}
+function fxSnap(){return s?{hp:s.hp,ehp:s.ehp,block:s.block,eb:s.eBlock,str:s.str,burn:s.burn,energy:s.energy,phase:s.phase,hand:s.hand?.length||0,turn:s.turn}:null}
+function fxDiff(b,enemy=false){if(!b||!s)return;let dmg=Math.max(0,b.ehp-s.ehp),hurtN=Math.max(0,b.hp-s.hp),gain=Math.max(0,s.hp-b.hp),shield=Math.max(0,s.block-b.block),enemyShield=Math.max(0,s.eBlock-b.eb),str=Math.max(0,s.str-b.str),burn=Math.max(0,s.burn-b.burn);if(dmg){fxElement('fx-float','foe','−'+dmg,'#ffd08a');if(fxPrefs.motion)fxElement('fx-slash','foe');fxActor('foe','fx-hit');if(!enemy)fxActor('hero','fx-lunge');fxBurst('foe','#ff9d62');fxSound('hit')}if(hurtN){fxElement('fx-float','hero','−'+hurtN,'#ff8c88');fxActor('hero','fx-hit');if(enemy)fxActor('foe','fx-lunge-back');fxBurst('hero','#e97671');fxSound('hurt')}if(shield||enemyShield){let side=shield?'hero':'foe';fxElement('fx-float',side,'⛨ +'+(shield||enemyShield),'#a4e4ff');if(fxPrefs.motion)fxElement('fx-shield',side);fxSound('shield')}if(gain)fxElement('fx-float','hero','+ '+gain+' HP','#a5e6a0');if(str&&!shield&&!hurtN)fxElement('fx-float','hero','力量 +'+str,'#ffce78');if(burn&&!dmg)fxElement('fx-float','foe','燃烧 +'+burn,'#ff9d62')}
+const oldRender=render;render=function(){oldRender();document.body.classList.toggle('fx-less',!fxPrefs.motion);let top=document.querySelector('#app > .top');if(top){let group=document.createElement('div');group.className='fx-settings';group.innerHTML=`<button class="${fxPrefs.sound?'on':''}" onclick="fxToggle('sound')" aria-pressed="${fxPrefs.sound}">${fxPrefs.sound?'♫':'静音'}</button><button class="${fxPrefs.motion?'on':''}" onclick="fxToggle('motion')" aria-pressed="${fxPrefs.motion}">${fxPrefs.motion?'特效':'简化'}</button>`;top.append(group)}};
+const oldPlay=play;play=function(i){let el=document.querySelectorAll('.battlehand > *')[i],r=el?.getBoundingClientRect(),ghost=el?.cloneNode(true);oldPlay(i);if(!quiz||quiz.done)return;fxSound('card');if(ghost&&r&&fxPrefs.motion){let q=document.querySelector('.quizpanel')?.getBoundingClientRect();if(q){ghost.removeAttribute('onclick');ghost.classList.add('fx-ghost');Object.assign(ghost.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});ghost.style.setProperty('--dx',(q.left+q.width/2-r.left-r.width/2)+'px');ghost.style.setProperty('--dy',(q.top+35-r.top-r.height/2)+'px');document.body.append(ghost);setTimeout(()=>ghost.remove(),550)}}};
+const oldAnswer=answer;answer=function(i,known=false){if(!quiz||quiz.done)return;let b=fxSnap();oldAnswer(i,known);if(!quiz?.done)return;document.querySelector('.quizpanel')?.classList.add(quiz.ok?'fx-good':'fx-bad');fxSound(quiz.ok?'good':'bad');if(quiz.ok){fxDiff(b);let arena=document.querySelector('.arena');if(arena&&s.streak>0&&s.streak%3===0){let e=document.createElement('div');e.className='fx-banner';e.textContent='✦ '+s.streak+' 连对';arena.append(e);setTimeout(()=>e.remove(),1600)}}};
+const oldEndTurn=endTurn;endTurn=function(){if(quiz||s?.phase!=='battle')return;let b=fxSnap();oldEndTurn();if(s?.phase==='battle'){fxDiff(b,true);fxDeal();fxSound('draw')}};
+const oldStartBattle=startBattle;startBattle=function(type){oldStartBattle(type);fxDeal();fxSound('draw')};
+const oldNext=next;next=function(){let done=quiz?.done;oldNext();if(done&&s?.phase==='battle'){fxDeal()}};
+const oldWin=win;win=function(){oldWin();document.querySelector('.rewardpanel')?.classList.add('fx-reward');fxSound('win')};
+
+
+const METAKEY=slot('spireMetaV7');
+let meta={difficulty:'standard',loadout:'classic',runs:0,wins:0,best:0,bestCombo:0,history:[],finished:[]};
+try{Object.assign(meta,JSON.parse(v2Storage.getItem(METAKEY)||'{}'))}catch(e){}
+const loadouts={classic:{name:'灰烬剑士 · 均衡',desc:'初始套牌，攻防均衡',need:0,deck:['strike','strike','strike','strike','guard','guard','guard','guard','bash']},iron:{name:'铁卫 · 防守反击',desc:'以反击、护甲和盾击为核心',need:25,deck:['strike','strike','strike','guard','guard','guard','parry','shieldbash','bash']},ember:{name:'余火 · 燃烧',desc:'火种和灼烧提供持续输出',need:75,deck:['strike','strike','strike','guard','guard','guard','poison','flame','bash']},blood:{name:'血刃 · 高风险',desc:'血契、复仇与主动自损',need:150,deck:['strike','strike','strike','guard','guard','guard','blood','revenge','bash']}};
+function rules(run){let r=({practice:{hp:.82,atk:.75},standard:{hp:1,atk:1},challenge:{hp:1.2,atk:1.2}})[run?.difficulty]||{hp:1,atk:1};let n=run?.tier||0;return {hp:r.hp*(1+.06*n)*(run?.modifier==='fortress'?1.20:1),atk:r.atk*(1+.045*n)*(run?.modifier==='fury'?1.15:1)}}
+function difficultyName(k){return ({practice:'练习',standard:'标准',challenge:'挑战'})[k]||'标准'}
+function saveMeta(){try{v2Storage.setItem(METAKEY,JSON.stringify(meta))}catch(e){}}
+function verifiedCount(){return words.filter(x=>{let p=rec(x.w);return p&&p.right>0}).length}
+function setLoadout(k){if(!loadouts[k]||verifiedCount()<loadouts[k].need)return;meta.loadout=k;saveMeta();render()}
+function setDifficulty(k){if(!['practice','standard','challenge'].includes(k))return;if(k==='challenge'&&!meta.wins)return;meta.difficulty=k;saveMeta();render()}
+function finishRun(){if(!s||!['dead','victory'].includes(s.phase))return;s.id=s.id||'legacy-'+Date.now();if(meta.finished.includes(s.id))return;meta.finished.push(s.id);meta.runs++;meta.wins+=s.phase==='victory'?1:0;if(s.phase==='victory'&&s.tier>0&&s.difficulty!=='practice'&&!s.modifier)meta.highestTier=Math.max(meta.highestTier||1,Math.min(10,s.tier+1));if(s.phase==='victory'&&s.modifier&&s.dailyDate){meta.dailyWins=meta.dailyWins||{};meta.dailyWins[s.dailyDate]=s.modifier;}meta.best=Math.max(meta.best,totalFloor());meta.history.unshift({floor:totalFloor(),right:s.right,total:s.total,win:s.phase==='victory',difficulty:s.difficulty||'standard',tier:s.tier||0,modifier:s.modifier||null});meta.history=meta.history.slice(0,10);saveMeta()}
+function backCamp(){finishRun();s=null;quiz=null;save();render()}
+function coverage(){let total=words.length,active=words.filter(x=>progress[x.w]),tested=active.filter(x=>{let p=rec(x.w);return p.tested||p.right>0||p.wrong>0}),master=active.filter(x=>{let p=rec(x.w);return p.level>=5&&!p.known&&p.right>=5}),self=active.filter(x=>rec(x.w).known),skipped=words.filter(x=>!eligible(x)),unseen=total-active.length;return {total,active:active.length,tested:tested.length,master:master.length,self:self.length,skipped:skipped.length,unseen,eligible:total-skipped.length}}
+function coveragePanel(){let c=coverage(),pct=n=>c.total?Math.round(n/c.total*1000)/10:0;return `<section class="panel"><h3>词塔档案 · 覆盖进度</h3><p class="small">当前词库 ${c.total} 条 / 来源目标 ${TARGET} 条 · ${c.total>=TARGET?'达到来源规模，非官方全量认证':'尚非完整来源词库'}</p><div class="studygrid"><div><b>${c.tested}</b><span>实际答题</span></div><div><b>${c.master}</b><span>验证熟练</span></div><div><b>${c.self}</b><span>自主标记</span></div></div><p>实际答题覆盖 ${pct(c.tested)}%</p><div class="hp"><i style="width:${pct(c.tested)}%"></i></div><p class="small">未接触 ${c.unseen} · 默认过滤 ${c.skipped}（未计入掌握） · 当前可考 ${c.eligible}。自主标记不等于答题验证；覆盖率分母为当前载入词库。</p></section>`}
+function homeProgress(){let n=verifiedCount();if(!loadouts[meta.loadout]||n<loadouts[meta.loadout].need)meta.loadout='classic';return `<div class="campbox"><div class="line"><b>远征营地</b><span class="small">通关 ${meta.wins} · 最远 ${meta.best}/44</span></div><div class="campchoices">${['practice','standard','challenge'].map(k=>`<button class="${meta.difficulty===k?'selected':''}" onclick="setDifficulty('${k}')" ${k==='challenge'&&!meta.wins?'disabled':''}>${difficultyName(k)}${k==='challenge'&&!meta.wins?' 🔒':''}</button>`).join('')}</div><p class="small">练习：敌方生命82%、攻击75%，错题保底3甲；标准：原始强度；挑战：敌方生命和攻击120%，通关解锁。</p>${challengeControls()}${classPicker()}<div class="line"><b>${chosenClass()==='warrior'?'剑士起始牌组':'职业专属开局'}</b><span class="small">实际答对过 ${n} 个不同词</span></div><div class="loadouts">${(chosenClass()==='warrior'?Object.entries(loadouts):[]).map(([k,v])=>`<button class="${meta.loadout===k?'selected':''}" onclick="setLoadout('${k}')" ${n<v.need?'disabled':''}><b>${v.name}</b><small>${n<v.need?'🔒 '+v.need+'个不同词答对解锁':v.desc}</small></button>`).join('')}</div><p class="small">解锁的是新打法，不是永久数值碾压。</p></div>`}
+function runSummary(){finishRun();return `<div class="campbox"><p>本次${difficultyName(s.difficulty)}远征 ${s.tier?' · 进阶 '+s.tier:''}${s.modifier?' · 每日变异':''} · 正确率 ${s.total?Math.round(s.right/s.total*100):0}%</p><p>历史完成 ${meta.runs} 局 · 通关 ${meta.wins} 次 · 最远 ${meta.best} 层</p><p class="small">所有真实答题和复习记录均计入局外进度，即使远征失败。</p></div>`}
+function beginFresh(){let pool=words.filter(x=>eligible(x)&&!progress[x.w]);if(!pool.length)return;studySession={queue:sh(pool).slice(0,sessionLimit(pool.length)),i:0,right:0,q:null};studyNext()}
+// New enemies are compact original pixel sprites; recolors and silhouettes distinguish variants.
+const variants={root:['golem',{s:'g',r:'G'}],thorn:['mush',{r:'g',w:'G'}],rootking:['golem',{s:'g',r:'e'}],imp:['bat',{p:'r',P:'R'}],hound:['dragon',{r:'o',R:'r',e:'R'}],furnace:['golem',{s:'o',r:'R'}],tyrant:['knight',{p:'r',s:'e'}],ghost:['skel',{w:'P',s:'p'}],spider:['eye',{p:'o',P:'p'}],star:['golem',{s:'p',r:'e'}],voidking:['knight',{s:'p',p:'P',r:'e'}]};
+for(const [k,[src,swap]] of Object.entries(variants))sprites[k]=sprites[src].map(row=>[...row].map(c=>swap[c]||c).join(''));
+sprites.rootking[0]='..e....e....e...';sprites.rootking[1]='..eeeeeeeeeee...';sprites.tyrant[0]='..e....e....e...';sprites.voidking[0]='..p....e....p...';
+const oldScene=sceneArt;sceneArt=()=>{let a=s?.act||1;if(a===3)return oldScene().replaceAll('#1c2332','#1b1930').replaceAll('#3d3449','#32274e').replaceAll('#4c3b50','#6a416f');if(a===2)return `<svg class="scene" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges"><path fill="#2a1926" d="M0 0h160v90H0z"/><path fill="#4c2930" d="M0 15h20v10h15v-9h20v34h20V12h25v25h20V8h20v15h20v48H0z"/><path fill="#db7045" d="M0 62h160v15H0z"/><path fill="#f4b35e" d="M0 64h31v3h34v-3h33v4h30v-3h32v4H0z"/><path fill="#37303b" d="M0 76h160v14H0z"/><path stroke="#8d4d44" d="M0 82h160M25 77v5m44 0v8m35-13v5m29 0v8"/></svg>`;return `<svg class="scene" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges"><path fill="#1a3031" d="M0 0h160v90H0z"/><path fill="#39544b" d="M0 25h160v42H0z"/>${[4,26,51,89,118,145].map((x,i)=>`<path fill="${i%2?'#243d37':'#2d4740'}" d="M${x} 2h8v30h8v8h-8v28h-8V39h-9v-7h9z"/>`).join('')}<path fill="#24372d" d="M0 67h160v23H0z"/><path fill="#46634a" d="M0 66h25v3h40v-3h40v3h55v4H0z"/></svg>`};
+if(s&&!s.act){s.act=1;if(!['battle','reward','victory','dead'].includes(s.phase)||s.floor<11)s.boss=actBoss(1);if(s.floor===11&&s.phase==='reward')s.phase='actClear';save()}
+const preActRender=render;
+render=function(){preActRender();document.body.dataset.act=String(s?.act||1);const top=document.querySelector('#app > .top');if(top){const note=document.createElement('div');note.className='offline-note';note.id='offline-status';note.textContent=offlineText();top.after(note);const b=document.createElement('button');b.className='wide';b.textContent='存档与离线';b.onclick=showOffline;note.after(b);note.insertAdjacentHTML('afterend',bankPicker())}};
+const oldStats9=showStats;showStats=function(){oldStats9();$('app').insertAdjacentHTML('afterbegin',bankPicker());const b=document.createElement('button');b.className='wide';b.textContent='完整存档 / 离线管理';b.onclick=showOffline;$('app').append(b)};
+let offlineReady=false,offlineError=false,persistent=null,offlineNotice='';
+function storageOK(){try{v2Storage.setItem('spireStorageTest','1');const ok=v2Storage.getItem('spireStorageTest')==='1';v2Storage.removeItem('spireStorageTest');return ok}catch(e){return false}}
+function bankCached(){try{let a=JSON.parse(v2Storage.getItem(BANKKEY)||'null');return Array.isArray(a)&&a.length>=TARGET&&words.length>=TARGET}catch(e){return false}}
+function embeddedFull(){try{let a=JSON.parse($('spire-embedded-bank').textContent);return (Array.isArray(a)?(bankId==='cet4'?a.length:0):a?.[bankId]?.length)>=TARGET}catch(e){return false}}
+function offlineText(){return (offlineReady?'✓ 游戏离线包已缓存':offlineError?'网页离线缓存不可用':'离线包未确认')+' · '+(embeddedFull()?'✓ 内嵌完整词库':bankCached()?'✓ '+words.length+'词已缓存':'词库 '+words.length+'/'+TARGET)}
+function refreshOffline(){const e=$('offline-status');if(e)e.textContent=offlineText();const p=$('offline-detail');if(p)p.innerHTML=offlineDetails()}
+async function checkOffline(){offlineReady=false;offlineError=false;try{if(!('serviceWorker' in navigator)||!window.isSecureContext||!('caches' in window))throw Error();const c=await caches.open('lexis-spire-v2-alpha1');const key=new URL(location.pathname,location.origin).href;offlineReady=!!navigator.serviceWorker.controller&&!!(await c.match(key));}catch(e){offlineError=true}try{persistent=await navigator.storage?.persisted?.()??null}catch(e){persistent=null}refreshOffline()}
+async function setupOffline(){try{if(location.protocol==='file:'||!('serviceWorker' in navigator)||!window.isSecureContext)throw Error();if(!location.pathname.endsWith('/lexis-v2.html'))throw Error();const reg=await navigator.serviceWorker.register('./lexis-v2-sw.js',{scope:'./lexis-v2.html',updateViaCache:'none'});navigator.serviceWorker.addEventListener('controllerchange',checkOffline);await navigator.serviceWorker.ready;await checkOffline();reg.update().catch(()=>{});}catch(e){offlineError=true;refreshOffline()}}
+function offlineDetails(){return `<p>${esc(offlineText())}</p><p>当前网络：${navigator.onLine?'在线（系统报告）':'离线（系统报告）'} · ${storageOK()?'本地存储可写':'本地存储不可写'}</p><p>持久存储：${persistent===true?'已获授权':persistent===false?'未获授权':'无法确认'}。</p><p>${offlineReady&&(bankCached()||embeddedFull())&&storageOK()?'离线条件已检查通过；请开启飞行模式、退出后重开验证。':'尚未确认全部离线条件。'}</p>`}
+function showOffline(){studySession=null;$('app').innerHTML=`<button onclick="render()">← 返回远征</button><h2>存档与离线</h2>${bankPicker()}<section class="panel"><h3>离线准备</h3><div id="offline-detail">${offlineDetails()}</div>${button('重新检测','checkOffline()')}${button('检查游戏更新','manualUpdate()')}${button('申请持久存储','requestPersistence()')}${button('联网同步完整词库','online()')}<p class="small">也可以从原始词库下载 JSON 后导入。</p><input type="file" accept=".json,application/json" onchange="importFile(this)"><p class="small">iPhone 主屏幕 App 和 Safari 可能各有独立存档；请先导出，再到另一处导入。</p></section><section class="panel"><h3>完整存档迁移</h3><p>包含两个词库各自的远征、词库、学习记录、解锁、历史与设置。导入会替换当前进度，先备份当前设备。</p>${button('导出完整存档 JSON','exportFullSave()',false,true)}<label class="small">导入完整存档 / 旧版学习备份</label><input type="file" accept=".json,application/json" onchange="restoreFile(this)"><p id="save-notice" class="small">${esc(offlineNotice)}</p></section><section class="panel"><h3>独立离线文件</h3><p>将当前已加载的两个词库直接写进游戏 HTML 文件（未同步的词库只含精选词）。此文件不含个人存档，另存 JSON 备份即可迁移进度。iPhone 文件预览不一定能执行游戏，主屏幕 PWA 是首选。</p>${button('导出内嵌完整词库的 HTML','exportPortable()',words.length<TARGET,true)}</section>`;checkOffline()}
+async function requestPersistence(){try{persistent=await navigator.storage?.persist?.()??null}catch(e){persistent=null}refreshOffline()}
+function downloadData(data,name,type){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function fullSave(){return {format:'lexis-spire-save',version:1,gameVersion:'2.0-alpha',bankId,createdAt:new Date().toISOString(),progress,clock,study,meta,run:s,quiz,fxPrefs,words}}
+function exportFullSave(){downloadData(JSON.stringify(allSave()),'lexis-spire-save-'+new Date().toISOString().slice(0,10)+'.json','application/json');offlineNotice='已发起备份下载，请在文件 App 确认。';const e=$('save-notice');if(e)e.textContent=offlineNotice}
+const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const safeCard=k=>typeof k==='string'&&/^[a-z][a-z0-9_]*\+?(?:~(?:edge|ward|echo))?$/.test(k)&&Object.hasOwn(cards,base(k));
+function validateSave(d){if(!isObj(d)||!isObj(d.progress)||!Number.isFinite(d.clock)||d.clock<0)throw Error('不支持的存档格式');const legacy=d.format===undefined;if(!legacy&&(d.format!=='lexis-spire-save'||d.version!==1))throw Error('不支持的版本');if(Object.keys(d.progress).length>15000||Object.entries(d.progress).some(([w,p])=>['__proto__','constructor','prototype'].includes(w)||!isObj(p)))throw Error('学习记录损坏');if(d.study!==undefined&&!isObj(d.study)||d.meta!==undefined&&!isObj(d.meta))throw Error('设置损坏');if(!legacy){if(!Array.isArray(d.words)||d.words.length<100||d.words.length>15000||d.words.some(x=>!isObj(x)||typeof x.w!=='string'||typeof x.t!=='string'||['__proto__','constructor','prototype'].includes(x.w)))throw Error('词库损坏');const r=d.run;if(r!==null){if(!isObj(r)||!['map','battle','reward','rest','shop','event','actClear','dead','victory'].includes(r.phase)||![1,2,3,4].includes(r.act)||!Number.isInteger(r.floor)||r.floor<0||r.floor>11||!Array.isArray(r.map)||r.map.length!==11||r.map.some(row=>!Array.isArray(row)||row.length!==3||row.some(k=>!Object.hasOwn(roomNames,k)))||!Array.isArray(r.deck)||!r.deck.length||r.deck.some(k=>!safeCard(k))||!Array.isArray(r.route)||!Array.isArray(r.relic)||r.relic.some(k=>!Object.hasOwn(relics,k))||!Number.isInteger(r.boss)||!monsters[r.boss]||!Number.isFinite(r.hp)||!Number.isFinite(r.max)||r.max<=0||!Number.isFinite(r.gold))throw Error('远征记录损坏');for(const key of ['hand','pile','discard','ex','stock','reward'])if(r[key]!==undefined&&(!Array.isArray(r[key])||r[key].some(k=>!safeCard(k))))throw Error('牌组损坏');if(r.phase==='battle'&&(!monsters[r.enemy]||!Array.isArray(r.hand)||!Array.isArray(r.pile)||!Array.isArray(r.discard)||!Array.isArray(r.ex)))throw Error('战斗存档损坏');if(r.potions!==undefined&&(!Array.isArray(r.potions)||r.potions.length>3||r.potions.some(k=>!Object.hasOwn(POTIONS,k))))throw Error('药水存档损坏');if(r.reserves!==undefined&&(!Array.isArray(r.reserves)||r.reserves.length>1||r.reserves.some(e=>!isObj(e)||!monsters[e.enemy]||!Number.isFinite(e.ehp)||!Number.isFinite(e.emax)||e.emax<=0||['eBlock','ePower','burn','vuln','weak'].some(k=>!Number.isFinite(e[k])||e[k]<0))))throw Error('敌人存档损坏');if(r.phase==='event'&&!events[r.event])throw Error('事件记录损坏');}if(d.quiz!==null&&(!isObj(d.quiz)||!r||r.phase!=='battle'||!isObj(d.quiz.word)||typeof d.quiz.word.w!=='string'||!Array.isArray(d.quiz.choices)||!safeCard(d.quiz.key)))throw Error('答题存档损坏');}return legacy}
+const PROFILE_KEYS=['spireWords','spireClock','spireStudyV6','spireMetaV7','spireRunV2','spireQuizV2','spireBankV6'];
+function storedProfile(id){const read=(k,d)=>{try{return JSON.parse(v2Storage.getItem(slot(k,id))||'null')??d}catch(e){return d}};let w=read('spireBankV6',null);if(!w)w=(id==='cet4'?RAW:GAOKAO_SEED).split('\n').map(x=>{let [w,t]=x.split('|');return {w,t,p:''}});return {format:'lexis-spire-save',version:1,bankId:id,progress:read('spireWords',{}),clock:read('spireClock',0),study:read('spireStudyV6',{}),meta:read('spireMetaV7',{}),run:read('spireRunV2',null),quiz:read('spireQuizV2',null),words:w,fxPrefs}}
+function allSave(){save();saveStudy();saveMeta();return {format:'lexis-spire-multibank',version:2,active:bankId,profiles:Object.fromEntries(Object.keys(BANKS).map(id=>[id,id===bankId?fullSave():storedProfile(id)]))}}
+function restoreBackup(d){let profiles=d.format==='lexis-spire-multibank'?d.profiles:{[d.bankId==='gaokao'?'gaokao':'cet4']:d};let active=d.format==='lexis-spire-multibank'?d.active:Object.keys(profiles)[0];if(!BANKS[active]||!isObj(profiles)||!Object.keys(profiles).length||Object.keys(profiles).some(id=>!BANKS[id]))throw Error('词库存档不支持');let changes=[];for(const [id,v] of Object.entries(profiles)){let legacy=validateSave(v);let old=id===bankId?fullSave():storedProfile(id);let st={dailyNew:40,auto:true,...(v.study||{})};let mt={difficulty:'standard',loadout:'classic',runs:0,wins:0,best:0,bestCombo:0,history:[],finished:[],...(v.meta||{})};if(!Array.isArray(mt.history)||!Array.isArray(mt.finished))throw Error('历史记录损坏');let vals=[v.progress,v.clock,st,mt,legacy?old.run:v.run,legacy?old.quiz:v.quiz,legacy?old.words:v.words];PROFILE_KEYS.forEach((k,i)=>changes.push([slot(k,id),JSON.stringify(vals[i])]))}changes.push(['spireFxPrefs',JSON.stringify(profiles[active]?.fxPrefs||fxPrefs)],['spireActiveBank',active]);let before=changes.map(([k])=>v2Storage.getItem(k));try{changes.forEach(([k,v])=>v2Storage.setItem(k,v))}catch(e){changes.forEach(([k],i)=>{try{if(before[i]===null)v2Storage.removeItem(k);else v2Storage.setItem(k,before[i])}catch(_){}});throw Error('本地存储空间不足或不可写；未确认恢复成功。')}location.reload()}
+async function restoreFile(el){const f=el.files?.[0];if(!f)return;try{if(f.size>15000000)throw Error('存档文件过大');const d=JSON.parse(await f.text());const multi=d.format==='lexis-spire-multibank';if(multi&&d.version!==2)throw Error('不支持的备份版本');const legacy=multi?false:validateSave(d);if(!confirm(legacy?'导入旧版学习记录？会替换学习与局外进度，保留当前远征及词库。':'导入会覆盖当前远征、词汇与设置。确认已备份当前进度？'))return;restoreBackup(d)}catch(e){offlineNotice='导入失败：'+e.message;const n=$('save-notice');if(n)n.textContent=offlineNotice}finally{el.value=''}}
+function exportPortable(){if(words.length<TARGET)return;const clone=document.documentElement.cloneNode(true);clone.querySelector('#app').innerHTML='';clone.querySelector('#spire-embedded-bank').textContent=JSON.stringify(Object.fromEntries(Object.keys(BANKS).map(id=>[id,id===bankId?words:storedProfile(id).words]))).replace(/</g,'\\u003c');clone.querySelectorAll('link[rel="manifest"],link[rel="apple-touch-icon"]').forEach(n=>n.remove());clone.querySelectorAll('[data-act]').forEach(n=>n.removeAttribute('data-act'));downloadData('<!doctype html>\n'+clone.outerHTML,'lexis-spire-full-offline.html','text/html')}
+
+if(s&&!s.difficulty)s.difficulty='standard';
+if(s&&['dead','victory'].includes(s.phase)){finishRun();save()}
+
+
+// Compact interaction design: inspired by the independent battle panels and pile overlays
+// in Slay the Spire DIY (ZanahorioJose/slay-the-spire-zanahorio). Implementation is original.
+let cbLastHandScroll=0, cbInBattle=false;
+function cbClose(){document.querySelector('.cb-overlay')?.remove()}
+function cbModal(title,content){cbClose();let o=document.createElement('div');o.className='cb-overlay';o.innerHTML=`<section class="cb-dialog" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="cb-content">${content}</div><button class="cb-close" onclick="cbClose()">关闭</button></section>`;o.addEventListener('click',e=>{if(e.target===o)cbClose()});document.body.append(o);o.querySelector('.cb-close').focus()}
+function cbPile(k){if(!s)return;const names={pile:'抽牌堆（不显示抽取顺序）',discard:'弃牌堆',ex:'消耗牌堆',deck:'完整牌组'};let a=(s[k]||[]).slice();if(k==='pile')a.sort((x,y)=>info(x).name.localeCompare(info(y).name,'zh-CN'));cbModal(names[k]+' · '+a.length+' 张',a.length?`<div class="hand">${a.map(x=>card(x,null,'')).join('')}</div>`:'<p>暂无卡牌</p>')}
+function cbStatus(){let m=monsters[s.enemy];cbModal('战斗状态',`<p><b>${className()}</b> · ${s.hp}/${s.max} HP<br>护甲 ${s.block} · 力量 ${s.str+s.tempstr} · 能量 ${s.energy} · 蓄能 ${s.charge||0} · 自身虚弱 ${s.playerWeak||0}</p><p><b>${esc(m[0])}</b> · ${Math.max(0,s.ehp)}/${s.emax} HP<br>护甲 ${s.eBlock||0} · 力量 ${s.ePower||0} · 燃烧 ${s.burn||0} · 毒素 ${s.venom||0} · 易伤 ${s.vuln||0} · 虚弱 ${s.weak||0}${s.mirror?' · 镜面反伤':''}</p><p>易伤：受到的攻击伤害增加。虚弱：攻击伤害降低。燃烧：每回合造成持续伤害。</p><p>能力：${esc(Object.entries(s.powers||{}).map(([k,v])=>(labels[k]||k)+' '+v).join(' · ')||'无')}</p><p>遗物：${esc((s.relic||[]).map(k=>relics[k]).join(' · ')||'暂无')}</p><p>最近行动：${esc(msg||'暂无')}</p>`)}
+function cbMenu(){cbModal('远征菜单',`<p>${esc(bank)} · ${esc(offlineText())}</p><div class="cb-menu"><button onclick="cbClose();pauseRun()">保存并返回营地</button><button onclick="cbClose();showStats()">学习中心</button><button onclick="cbClose();showOffline()">词库 / 存档 / 离线</button><button onclick="cbClose();fxToggle('sound');cbMenu()">音效 ${fxPrefs.sound?'开':'关'}</button><button onclick="cbClose();fxToggle('motion');cbMenu()">特效 ${fxPrefs.motion?'开':'关'}</button><button onclick="cbClose();catalog()">卡牌图鉴</button><button onclick="downloadData(JSON.stringify(cards,null,2),'lexis-card-data.json','application/json')">导出卡牌数据</button><button onclick="cbClose();manualUpdate()">检查更新</button><button onclick="cbClose();v2About()">引擎与开源说明</button></div>`)}
+const cbBaseRender=render;render=function(){const app=$('app');const oldHand=app.querySelector('.battlehand');if(oldHand)cbLastHandScroll=oldHand.scrollLeft;cbClose();if(s?.phase!=='battle'){cbInBattle=false;cbLastHandScroll=0;cbBaseRender();return}if(!cbInBattle){cbLastHandScroll=0;cbInBattle=true}document.body.dataset.act=String(s.act||1);document.body.classList.toggle('fx-less',!fxPrefs.motion);let m=monsters[s.enemy],it=intent(),attack=Math.floor((it[1]+s.ePower)*(s.weak?.75:1)),intentLabel=it[0]==='攻'?'⚔ 攻击 '+attack:it[0]==='盾'?'⛨ 格挡 '+it[1]:it[0]==='强'?'力量 +'+it[1]:it[0]==='镜'?'镜面反制':it[0]==='诅'?'施加虚弱 '+it[1]:it[0]==='吸'?'汲血 '+(it[1]+s.ePower):'分裂准备';
+let h=`<section class="compactbattle"><div class="cb-head"><span class="cb-title">词塔 <small>V2.0-alpha</small></span><span class="small">${bankId==='cet4'?'四级':'高考'} · ${totalFloor()}/${s.deepRoute?44:33} 层 · T${s.turn}</span><button onclick="cbMenu()" aria-label="打开远征菜单">☰ 菜单</button></div><div class="cb-hp"><b>♥ ${s.hp}/${s.max}</b><div class="hp"><i style="width:${100*s.hp/s.max}%"></i></div><span>🪙 ${s.gold}</span><button onclick="cbStatus()">状态 / 遗物</button></div><section class="panel arena">${sceneArt()}<div class="intent">${intentLabel}</div><div class="stage"><div class="fighter">${heroArt()}</div><div class="foe">${enhancedMonster(m[1])}</div>${(s.reserves||[]).filter(e=>e.ehp>0).map(e=>`<div class="foe-reserve">${enhancedMonster(monsters[e.enemy][1])}</div>`).join('')}</div>${targetStrip()}<div class="enemyline"><span>${esc(m[0])}${s.eBlock?' ⛨'+s.eBlock:''}</span><span>${Math.max(0,s.ehp)}/${s.emax}</span></div><div class="hp enemyhp"><i style="width:${clamp(100*s.ehp/s.emax,0,100)}%"></i></div><div class="small">${s.venom?'毒素 '+s.venom+' · ':''}${s.burn?'燃烧 '+s.burn+' · ':''}${s.vuln?'易伤 '+s.vuln+' · ':''}${s.weak?'虚弱 '+s.weak+' · ':''}${s.mirror?'镜面反伤 ':''}${s.playerWeak?'自身虚弱 '+s.playerWeak:''}</div></section><div class="cb-controls"><div class="orb">${s.energy}</div><div class="cb-stats"><b>⛨ ${s.block}　⚔ ${s.str+s.tempstr}</b><small>${resourceText()}连对 ${s.streak}</small></div><button class="endturn cb-end" onclick="endTurn()" ${quiz?'disabled':''}>结束回合</button></div><div><div class="cb-piles"><button onclick="cbPile('pile')">抽牌 ${s.pile.length}</button><button onclick="cbPile('discard')">弃牌 ${s.discard.length}</button><button onclick="cbPile('ex')">消耗 ${s.ex.length}</button><button onclick="cbPile('deck')">牌组 ${s.deck.length}</button><button onclick="potionMenu()" ${quiz?'disabled':''}>药水 ${potionsOf().length}</button></div><div class="cb-log" title="${esc(msg||'')}">${esc(msg||'选择卡牌，开始战斗')}</div></div>`;
+if(quiz)h+=`<section class="panel quizpanel"><div class="small">${esc(info(quiz.key).name)} · ${quiz.reverse?'选择对应英文':'选择正确释义'}</div><div class="word">${esc(quiz.reverse?gloss(quiz.word.t):quiz.word.w)}</div><div class="small">${esc(quiz.reverse?'':quiz.word.p)}</div>${quiz.done?`<p class="${quiz.ok?'green':'red'}">${quiz.ok?'技能生效':'正确答案：'+esc(quiz.correct)}</p><p>${esc(quiz.word.w)} · ${esc(quiz.word.t)}</p>${button('继续','next()',false,true)}`:`<div class="opts">${quiz.choices.map((a,i)=>`<button onclick="answer(${i})"><span class="letter">${String.fromCharCode(65+i)}</span>${esc(a)}</button>`).join('')}</div><button class="wide" onclick="answer(-1,true)">太简单 · 换题（不出牌）</button>`}</section>`;
+else h+=`<div><div class="cb-handtitle"><span>手牌 ${s.hand.length} 张 · 横滑查看</span><span>点卡答题出牌</span></div><div class="hand battlehand">${s.hand.map((k,i)=>card(k,i,`play(${i})`)).join('')}</div></div>`;app.innerHTML=h+'</section>';let hand=app.querySelector('.battlehand');if(hand)hand.scrollLeft=cbLastHandScroll;window.scrollTo(0,0)};
+async function manualUpdate(){if(!navigator.onLine){alert('当前离线，请联网后检查更新。');return}try{save();saveStudy();saveMeta();let reg=await navigator.serviceWorker.getRegistration();if(!reg){alert('请从 GitHub Pages 安装版检查更新。');return}await reg.update();let worker=reg.installing||reg.waiting;if(worker&&worker.state!=='activated'){await new Promise(resolve=>{let timer=setTimeout(resolve,7000);worker.addEventListener('statechange',()=>{if(['activated','redundant'].includes(worker.state)){clearTimeout(timer);resolve()}})})}location.reload()}catch(e){alert('检查更新失败；当前存档已保留。')}}
+
+// V2.0-alpha: independent enemy states, consumable potions, and per-instance enchantment tokens.
+const ENEMY_FIELDS=['venom','enemy','ehp','emax','eBlock','ePower','burn','vuln','weak','mirror','split'];
+function enemySnapshot(){return Object.fromEntries(ENEMY_FIELDS.map(k=>[k,s[k]]))}
+function loadEnemy(e){for(const k of ENEMY_FIELDS)s[k]=k==='venom'?(e[k]||0):e[k]}
+function initGroup(type,choices){s.reserves=[];s.group=type==='normal'&&s.floor>=3&&choices.length>1&&Math.random()<((s.tier||0)>=7?.70:.48);if(!s.group)return;let other=sh(choices.filter(k=>k!==s.enemy))[0];let hp=Math.max(12,Math.round((monsters[other][2]+Math.floor((s.floor-1)/2)*3)*rules(s).hp*.65));s.ehp=s.emax=Math.round(s.emax*.65);s.reserves=[{enemy:other,ehp:hp,emax:hp,eBlock:0,ePower:0,burn:s.relic.includes('ember')?3:0,vuln:0,weak:0,mirror:false,split:false}]}
+function advanceEnemy(){let r=(s.reserves||[]).filter(e=>e.ehp>0);s.reserves=r;if(!r.length)return false;loadEnemy(r.shift());return true}
+function selectEnemy(i){if(quiz||s.phase!=='battle'||s.ehp<=0)return;let e=s.reserves?.[i];if(!e||e.ehp<=0)return;s.reserves[i]=enemySnapshot();loadEnemy(e);save();render()}
+function enemyIntentText(e){let a=monsters[e.enemy][3],v=a[(s.turn-1)%a.length],kind=v[0],n=v[1];if(s.turn>=10){kind='攻';n=Math.max(n,14)+2*(s.turn-9)}if(kind==='攻'||kind==='吸'){n=Math.max(1,Math.round(n*rules(s).atk*(s.group?.72:1)));return (kind==='吸'?'汲血 ':'⚔ ')+Math.max(0,Math.floor((n+(e.ePower||0))*(e.weak?.75:1)))}return kind==='盾'?'⛨ '+n:kind==='强'?'强化':kind==='诅'?'虚弱':'特殊'}
+function targetStrip(){if(!s.group)return '';return `<div class="targetstrip"><button class="current" disabled>${esc(monsters[s.enemy][0])} ${Math.max(0,s.ehp)}/${s.emax} · ${enemyIntentText(enemySnapshot())}</button>${(s.reserves||[]).map((e,i)=>`<button onclick="selectEnemy(${i})" ${quiz||e.ehp<=0?'disabled':''}>${esc(monsters[e.enemy][0])} ${Math.max(0,e.ehp)}/${e.emax} · ${enemyIntentText(e)}</button>`).join('')}</div>`}
+const POTIONS={guard:{name:'铁皮药剂',desc:'获得12护甲',apply:()=>block(12)},heal:{name:'生命药剂',desc:'恢复12生命',apply:()=>heal(12)},fire:{name:'燃烧瓶',desc:'对当前敌人造成14点伤害',apply:()=>direct(14)},energy:{name:'活力药剂',desc:'获得2能量',apply:()=>{s.energy+=2}},strength:{name:'力量药剂',desc:'本场战斗力量+2',apply:()=>{s.str+=2}},draw:{name:'灵感药剂',desc:'抽2张牌',apply:()=>draw(2)}};
+function potionsOf(){return s?(s.potions||(s.potions=[])):[]}
+function dropPotion(){let p=potionsOf();s.potionDrop=null;if(p.length<3&&(s.elite||s.floor===11||Math.random()<.40)){let k=sh(Object.keys(POTIONS))[0];p.push(k);s.potionDrop=k}}
+function potionMenu(){if(!s||quiz)return;cbModal('药水 · '+potionsOf().length+'/3',potionsOf().length?potionsOf().map((k,i)=>`<p><b>${POTIONS[k]?.name||'未知药水'}</b> · ${POTIONS[k]?.desc||''}</p><div class="secondary"><button onclick="usePotion(${i})" ${s.phase!=='battle'?'disabled':''}>使用</button><button onclick="discardPotion(${i})">丢弃</button></div>`).join(''):'<p>暂无药水。战斗奖励或商店可获得。</p>')}
+function usePotion(i){if(quiz||s.phase!=='battle')return;let k=potionsOf()[i],p=POTIONS[k];if(!p)return;potionsOf().splice(i,1);p.apply();msg='使用 '+p.name+'。';cbClose();if(s.ehp<=0&&!advanceEnemy()){win();return}save();render()}
+function discardPotion(i){if(!potionsOf()[i])return;potionsOf().splice(i,1);save();render();potionMenu()}
+function buyPotion(){if(s.phase!=='shop'||s.potionBought||s.gold<30||potionsOf().length>=3)return;s.gold-=30;s.potionBought=true;let k=sh(Object.keys(POTIONS))[0];potionsOf().push(k);save();render();cbModal('购买成功',`<p>${POTIONS[k].name} · ${POTIONS[k].desc}</p>`)}
+function enchantMenu(){if(!s||!['shop','rest'].includes(s.phase)||s.phase==='shop'&&(s.enchantedHere||s.gold<35))return;cbModal('选择要附魔的卡',deckChoices('enchantPick',k=>!ench(k)&&classOf(base(k))!=='curse'))}
+function enchantPick(i){if(!s?.deck[i]||ench(s.deck[i])||!['shop','rest'].includes(s.phase))return;let c=info(s.deck[i]);cbModal(c.name+' · 选择附魔',Object.entries(enchantments).filter(([k])=>k!=='edge'||c.type==='attack').map(([k,e])=>`<button class="wide" onclick="applyEnchant(${i},'${k}')">${e.name} · ${e.desc}</button>`).join('')+'<p>每张卡只能附魔一次；可与普通强化叠加。</p>')}
+function applyEnchant(i,k){if(!s||!['shop','rest'].includes(s.phase)||!s.deck[i]||ench(s.deck[i])||classOf(base(s.deck[i]))==='curse'||!enchantments[k]||k==='edge'&&info(s.deck[i]).type!=='attack')return;if(s.phase==='shop'&&(s.enchantedHere||s.gold<35))return;s.deck[i]+='~'+k;if(s.phase==='shop'){s.gold-=35;s.enchantedHere=true;save();render()}else leave()}
+
+const v12render=render;render=function(){v12render();if(s&&s.phase!=='battle'){let panel=$('app').querySelector('.panel');if(panel){let b=document.createElement('button');b.textContent='药水 '+potionsOf().length+'/3';b.onclick=potionMenu;panel.append(b);if(s.phase==='reward'&&s.potionDrop&&POTIONS[s.potionDrop]){let p=document.createElement('p');p.className='green';p.textContent='获得 '+POTIONS[s.potionDrop].name;panel.append(p)}}}};
+
+
+// V2.0-alpha — configurable study volume, post-clear ascension, daily rule rotation.
+// Original implementation inspired by Slay the Spire Custom Mode and Anki deck limits.
+const DAILY_RULES=[{id:'fury',name:'狂战日',desc:'敌方攻击+15%；开局力量药剂。'}, {id:'fortress',name:'坚城日',desc:'敌方生命+20%；开局额外铁壁。'}, {id:'draft',name:'命运抽签',desc:'开局随机获得三张非基础卡。'}, {id:'surge',name:'能量潮汐',desc:'每场战斗首回合额外1能量；起始生命减少10。'}, {id:'merchant',name:'淘金远征',desc:'开局金币+85；少一张基础斩击。'}];
+function dailyRule(){let d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return DAILY_RULES[((n%DAILY_RULES.length)+DAILY_RULES.length)%DAILY_RULES.length]}
+function maxTier(){return Math.min(10,Math.max(meta.wins?1:0,Number(meta.highestTier)||0))}
+function setRunMode(k){if(!['normal','ascend','daily'].includes(k)||k==='ascend'&&!maxTier())return;meta.runMode=k;saveMeta();render()}
+function setTier(n){meta.tier=clamp(Number(n)||1,1,Math.max(1,maxTier()));saveMeta();render()}
+function challengeControls(){let m=meta.runMode||'normal',d=dailyRule(),n=maxTier();return `<div class="campbox" style="margin:8px 0"><div class="line"><b>远征模式</b><span class="small">已解锁进阶 ${n}/10</span></div><div class="campchoices">${[['normal','经典'],['ascend','进阶'],['daily','每日变异']].map(([k,v])=>`<button class="${m===k?'selected':''}" onclick="setRunMode('${k}')" ${k==='ascend'&&!n?'disabled':''}>${v}</button>`).join('')}</div>${m==='ascend'?`<label>进阶等级 <select onchange="setTier(this.value)">${Array.from({length:n},(_,i)=>`<option value="${i+1}" ${(meta.tier||1)===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label><p class="small">每级生命+6%、攻击+4.5%；3级跨幕回血降低，5级篝火回血降低，7级双怪更常见，9级金币减少。标准或挑战难度通关本级解锁下一级。</p>`:m==='daily'?`<p><b>${d.name}</b> · ${d.desc}</p><p class="small">按本地日期轮换规则；地图和抽牌仍随机，非全球排名。${meta.dailyWins?.[dayKey()]?'今日已通关':''}</p>`:'<p class="small">首次通关解锁进阶挑战；每日变异可直接玩。</p>'}</div>`}
+function applyStartRules(){if(s.modifier==='fury')s.potions.push('strength');if(s.modifier==='fortress')s.deck.push(chosenClass()==='warrior'&&'fort' in cards?'fort':'n_steady');if(s.modifier==='draft')s.deck.push(...rewardPool(3));if(s.modifier==='surge'){s.max=Math.max(1,s.max-10);s.hp=s.max}if(s.modifier==='merchant'){s.gold+=85;let i=s.deck.indexOf('strike');if(i>=0)s.deck.splice(i,1)}}
+function setStudyGoal(v){let n=Number(v);if(!Number.isInteger(n)||n<0||n>10000)return;study.dailyNew=n;saveStudy();showStats()}
+function setSessionSize(v){let n=Number(v);if(!Number.isInteger(n)||n<0||n>10000)return;study.sessionSize=n;saveStudy();showStats()}
+function sessionLimit(n){return study.sessionSize===0?n:Math.min(n,study.sessionSize||50)}
+function sessionLabel(){return study.sessionSize===0?'全部':(study.sessionSize||50)+'词'}
+function studyControls(){return `<div class="campbox"><label>每日新词目标（0=不限） <input type="number" inputmode="numeric" min="0" max="10000" value="${Number(study.dailyNew)||0}" onchange="setStudyGoal(this.value)"></label><div class="campchoices">${[20,50,100,200,500,0].map(n=>`<button class="${study.dailyNew===n?'selected':''}" onclick="setStudyGoal(${n})">${n||'不限'}</button>`).join('')}</div><label>每次练习量（0=全部） <input type="number" inputmode="numeric" min="0" max="10000" value="${study.sessionSize??50}" onchange="setSessionSize(this.value)"></label><div class="campchoices">${[20,50,100,200,500,0].map(n=>`<button class="${(study.sessionSize??50)===n?'selected':''}" onclick="setSessionSize(${n})">${n||'全部'}</button>`).join('')}</div><p class="small">每日目标控制战斗新词优先级，不限制游戏时长；未学词探索可主动超额。错词和到期复习不受每日新词目标限制。</p></div>`}
+function pauseRun(){if(!s||['dead','victory'].includes(s.phase))return;s.paused=true;save();saveMeta();saveStudy();render()}
+function resumeRun(){if(!s)return;delete s.paused;save();render()}
+function abandonRun(){if(!s||!confirm('放弃本次远征？学习记录不会丢失。'))return;s=null;quiz=null;save();render()}
+const v13render=render;render=function(){if(s?.paused){cbClose();$('app').innerHTML=`<div class="top"><div class="brand">词塔 <span class="small">V2.0-alpha</span></div></div><section class="panel"><h2>远征已保存</h2><p>第 ${totalFloor()}/${s.deepRoute?44:33} 层 · ${actInfo().name} · ♥ ${s.hp}/${s.max} · ${s.deck.length} 张卡</p>${button('继续远征','resumeRun()',false,true)}${button('学习中心','showStats()')}${button('存档与离线','showOffline()')}${button('放弃本局','abandonRun()')}</section>`+bankPicker();return}v13render();if(s&&!['battle','dead','victory'].includes(s.phase)){let p=$('app').querySelector('.panel');if(p){let b=document.createElement('button');b.textContent='保存并返回营地';b.onclick=pauseRun;p.append(b)}}};
+if(!Number.isInteger(study.dailyNew)||study.dailyNew<0)study.dailyNew=100;if(!Number.isInteger(study.sessionSize)||study.sessionSize<0)study.sessionSize=50;
+
+
+// Original class pools and small pixel sprites; no third-party artwork copied.
+function selectJob(k){if(s||!CLASSES[k])return;meta.job=k;saveMeta();render()}
+function classPicker(){return `<div class="jobpicker"><b>选择职业</b><div class="jobgrid">${Object.entries(CLASSES).map(([k,v])=>`<button class="${chosenClass()===k?'selected':''}" onclick="selectJob('${k}')">${pixel(v.sprite)}<b>${v.name}</b><small>${v.hp} HP · ${Object.keys(cards).filter(c=>classOf(c)===k).length} 专属卡</small></button>`).join('')}</div><p class="small">${CLASSES[chosenClass()].desc}。五个职业直接开放，掉落与商店只出现本职业及通用卡。</p></div>`}
+sprites.rogue=[".......gg.......","......gggg......",".....ggGGgg.....",".....gwoowg.....",".....gggggg.....","......gggg......","....ggGGggg.....","...ggGGGGgg.....","..egGGGGGGge....",".e..gGGGGg..e...","....ggGGgg......",".....g..g.......","....gg..gg......","...oo....oo.....","................"];
+sprites.mage=[".......p........","......ppp.......",".....ppppp......","....ppppppp.....","...ppwwwwppp....",".....woow.......",".....wwww.......","....pPPPPp..e...","...ppPPPPpp.e...","...pPPePPPp.e...","....pPPPPp..e...","...ppPPPPpp.e...","...pppppppp.e...","...oo....oo.....","................"];
+sprites.spider=["................","................","...p........p...","..pp..pppp..pp..","...pppPPPPppp...","..ppPPoPPoPPpp..",".p..pPPPPPPp..p.","p..ppPPPPPPpp..p","..p..pppppp..p..",".p...p....p...p.","p....p....p....p","................","................","................","................"];
+sprites.ghost=["................","......wwww......",".....wwwwww.....","....wwwoowww....","....wwowwoww....","....wwwwwwww....","...wwwwwwwwww...","...wwwwwwwwww...","....wwwwwwww....","....www.www.....",".....ww..ww.....",".....w....w.....","................","................","................"];
+const heroSprites=heroArt;heroArt=()=>pixel(CLASSES[chosenClass()].sprite);
+const monsterSprites=enhancedMonster;enhancedMonster=t=>pixel(({root:'mush',thorn:'mush',rootking:'mush',imp:'bat',hound:'dragon',furnace:'golem',tyrant:'knight',star:'golem',voidking:'eye'})[t]||t);
+const originalCardArt=cardArt;cardArt=k=>classOf(base(k))==='rogue'?pixel(info(k).fx.some(f=>/venom/i.test(f.k))?'slime':info(k).type==='skill'?'shield':'blade'):classOf(base(k))==='mage'?pixel(info(k).fx.some(f=>/charge|release/i.test(f.k))?'rune':info(k).type==='skill'?'shield':'fire'):originalCardArt(k);
+catalog=function(){let groups=[...Object.entries(CLASSES).map(([id,v])=>[id,v.name]),['neutral','通用卡']];$('app').innerHTML=`<button onclick="render()">← 返回</button><h2>卡牌图鉴 · ${Object.keys(cards).length} 张</h2>${groups.map(([id,name])=>`<h3>${name}</h3><div class="hand">${Object.keys(cards).filter(k=>classOf(k)===id).map(k=>card(k,null,'')).join('')}</div>`).join('')}`};
+
+
+// Adapted weightedPick from slay-the-spire-zanahorio/src/core/rng.ts (Apache-2.0); see OPEN_SOURCE_NOTICES.txt.
+function weightedPick(items) {
+  if(!items.length)return undefined;
+  const weights = items.map((item) => Math.max(1, item.weight ?? 1));
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  let roll = Math.random() * total;
+  for (let i = 0; i < items.length; i++) {
+    roll -= weights[i];
+    if (roll <= 0) return items[i];
+  }
+  return items[items.length - 1];
+}
+const START_RELIC={warrior:'w_start',rogue:'r_start',mage:'m_start',necro:'d_start',tech:'t_start'};
+const RELIC_JOB={w_blood:'warrior',w_guard:'warrior',r_poison:'rogue',r_draw:'rogue',m_charge:'mage',m_shield:'mage',d_bones:'necro',d_soul:'necro',t_focus:'tech',t_plate:'tech'};
+Object.assign(relics,{w_start:'灰烬勋章：开战获得4护甲',r_start:'毒牙吊坠：开战施加3毒素',m_start:'破碎晶核：开战蓄能3',d_start:'骨笛：每回合召唤1骨兵',t_start:'旧电池：开战装入电弧模块',w_blood:'红铁：开战力量+2',w_guard:'铁徽：首回合额外6护甲',r_poison:'蛇牙：开战全体毒素4',r_draw:'轻羽：首回合额外抽2张',m_charge:'星晶：开战蓄能6',m_shield:'水晶甲：首回合额外6护甲',d_bones:'骨冠：开战召唤6骨兵',d_soul:'魂灯：开战获得5灵魂',t_focus:'金触点：开战专注+2',t_plate:'备件：开战装入装甲模块'});
+function summon(n){s.minions=Math.min(40,(s.minions||0)+n)}
+function minionAttack(){if(s.minions>0)direct(Math.max(1,Math.ceil(s.minions/3)))}
+const MODULES={coil:{name:'电弧',value:4},plate:{name:'装甲',value:3},laser:{name:'光束',value:3}};
+function moduleEffect(k,burst=false){let n=Math.max(0,MODULES[k].value+(s.focus||0))*(burst?2:1);if(k==='plate')block(n);else if(k==='laser')eachEnemy(()=>direct(n));else direct(n)}
+function evoke(){let k=(s.modules||[]).shift();if(k)moduleEffect(k,true)}
+function channel(k,n){s.modules=s.modules||[];for(let i=0;i<n;i++){if(s.modules.length>=3)evoke();s.modules.push(k)}}
+function relicStart(){let r=s.relic;if(r.includes('r_start'))eachEnemy(()=>{s.venom+=3});if(r.includes('r_poison'))eachEnemy(()=>{s.venom+=4});if(r.includes('m_start'))s.charge+=3;if(r.includes('m_charge'))s.charge+=6;if(r.includes('w_blood'))s.str+=2;if(r.includes('d_bones'))summon(6);if(r.includes('d_soul'))s.souls=5;if(r.includes('t_focus'))s.focus=2;if(r.includes('t_start'))channel('coil',1);if(r.includes('t_plate'))channel('plate',1)}
+function specialTurn(){let r=s.relic;if(s.turn===1){if(r.includes('w_start'))block(4);if(r.includes('w_guard')||r.includes('m_shield'))block(6);if(r.includes('r_draw'))draw(2)}if(r.includes('d_start'))summon(1);summon(power('summonturn'));s.souls=Math.min(30,(s.souls||0)+power('soulturn'));for(let k of ['coil','plate','laser'])channel(k,power(k+'turn'));for(let k of (s.modules||[]))moduleEffect(k);}
+const CURSES={c_regret:'回合结束仍在手中：失去2生命',c_doubt:'回合结束仍在手中：下回合虚弱2',c_rust:'抽到后占据手牌；回合结束失去2护甲',c_ash:'回合结束仍在手中：失去1生命',c_night:'回合结束仍在手中：失去3生命',c_void:'回合结束仍在手中：敌人力量+1'};
+function curseEnd(){for(let k of s.hand.map(base)){if(k==='c_regret')hurt(2);if(k==='c_doubt')s.playerWeak=(s.playerWeak||0)+3;if(k==='c_rust')s.block=Math.max(0,s.block-2);if(k==='c_ash')hurt(1);if(k==='c_night')hurt(3);if(k==='c_void')eachEnemy(()=>s.ePower++)}}
+const oldDesc15=describe;describe=k=>{if(CURSES[base(k)])return '不可打出；'+CURSES[base(k)];return oldDesc15(k)};
+Object.assign(labels,{summon:'召唤骨兵（上限40）',soul:'获得灵魂（上限30）',soulhit:'消耗灵魂，基础伤害+2×灵魂；基础',soulblock:'消耗灵魂，基础护甲+2×灵魂；基础',bonehit:'伤害=当前骨兵+基础',sacrifice:'献祭最多指定骨兵，等量获得灵魂',raiseall:'全体伤害=骨兵/2向下取整+基础',summonturn:'每回合召唤',soulturn:'每回合灵魂',coil:'装入电弧模块',plate:'装入装甲模块',laser:'装入光束模块',focus:'专注（上限8）',evoke:'排放最早模块',modulehit:'伤害=4×模块数+基础',coilturn:'每回合装入电弧',plateturn:'每回合装入装甲',laserturn:'每回合装入光束'});
+function resourceText(){let j=chosenClass();return j==='mage'?'蓄能 '+(s.charge||0)+'/30 · ':j==='necro'?'骨兵 '+(s.minions||0)+' · 灵魂 '+(s.souls||0)+' · ':j==='tech'?'模块 '+(s.modules||[]).map(k=>({coil:'⚡',plate:'盾',laser:'光'}[k])).join(' ')+' · 专注 '+(s.focus||0)+' · ':''}
+function deepReady(){return !!s.deepRoute&&[1,2,3].every(k=>(s.keys||[]).includes(k))}
+function declineDeep(){if(s.phase!=='actClear'||s.act!==3)return;s.phase='victory';finishRun();save();render()}
+monsters.push(['失语守卫','skel',118,[['攻',21],['盾',18],['诅',2]]],['噬字魔眼','eye',126,[['攻',23],['镜',0],['强',2]]],['断章巨像','golem',175,[['盾',25],['攻',27],['强',3]]],['遗忘之核','core',255,[['攻',25],['诅',2],['盾',25],['强',3],['吸',30]]]);
+ACTS.push({name:'失语深渊',en:'IV · ABYSS',normal:[21,22],elite:[23],boss:[24],events:[12,13,14]});
+events.push(['失落金库','锁中传来不祥低语。','获得100金币，加入一张随机诅咒','恢复12生命'],['黑曜碑','刻文承诺力量，却索取代价。','获得遗物，加入一张随机诅咒','获得25金币'],['净化泉','泉水能洗去一道诅咒。','移除一张诅咒（没有则回血12）','获得30金币']);
+for(let a of ACTS.slice(0,3))a.events.push(12,13,14);
+sprites.necro=sprites.mage.map(r=>r.replaceAll('p','o').replaceAll('P','g'));sprites.tech=sprites.golem.map(r=>r.replaceAll('r','e').replaceAll('R','w'));sprites.core=sprites.eye.map(r=>r.replaceAll('p','r').replaceAll('P','R'));
+const scene15=sceneArt;sceneArt=()=>s?.act===4?`<svg class="scene" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges"><path fill="#151325" d="M0 0h160v90H0z"/><path fill="#32274a" d="M0 20h20v-9h18v22h18V8h19v29h19V13h20v20h22V9h24v65H0z"/><path fill="#785281" d="M79 5h3v50h-3zM35 15h2v25h-2zM129 9h2v35h-2z"/><path fill="#222035" d="M0 70h160v20H0z"/><path fill="#4e3a62" d="M0 70h160v4H0z"/></svg>`:scene15();
+const classCatalog15=catalog;catalog=function(){classCatalog15();$('app').insertAdjacentHTML('beforeend',`<h3>诅咒卡</h3><div class="hand">${Object.keys(CURSES).map(k=>card(k,null,'')).join('')}</div>`)};
+const hp15=homeProgress;homeProgress=function(){return hp15()+`<div class="campbox"><b>隐藏第四幕 · 失语深渊</b><p class="small">${meta.wins?'已解锁资格：在前三幕各击败至少一名精英，获得三枚钥印，第三幕首领后选择进入。':'首次通关后三枚钥印挑战开放。'} 第四幕共11层，首领遗忘之核。</p></div>`};
+const render15=render;render=function(){render15();if(!s)return;if(s.phase==='map'){const box=document.querySelector('#app .panel');if(box&&s.deepRoute)box.insertAdjacentHTML('afterbegin',`<p class="small">第四幕钥印：${[1,2,3].map(k=>(s.keys||[]).includes(k)?'◆':'◇').join(' ')} · 每幕首次精英胜利获得一枚</p>`)}if(s.phase==='battle'&&chosenClass()==='necro'&&s.minions>0){let stage=document.querySelector('.stage');if(stage)stage.insertAdjacentHTML('beforeend',`<div class="bonecompanion" title="骨兵代挡伤害，每回合自动攻击">${pixel('skel')}<small>${s.minions}</small></div>`)}if(s.phase==='battle'&&chosenClass()==='tech'){let el=document.querySelector('.cb-stats small');if(el)el.title='电弧：4伤害；装甲：3护甲；光束：全体3伤害；每点专注+1，排放双倍；最多3槽。'} };
+
+function v2About(){cbModal('V2.0 Alpha · 引擎迁移',`<p>独立存档测试版，不影响 V0.15。通过「存档与离线」导入旧版完整 JSON 即可迁移双词库进度。</p><p>已迁移 Slay the Web 的动作分发、抽牌、弃牌和护甲伤害结算；职业技能、地图、答题及存档仍使用词塔原有系统。</p><p><a href="https://github.com/oskarrough/slaytheweb" target="_blank" rel="noopener">上游源码</a> · <a href="LEXIS-V2-LICENSE.txt">AGPL-3.0</a> · <a href="LEXIS-V2-NOTICES.txt">修改与来源说明</a></p><p><a href="lexis-v2.html" download>下载本版本完整源代码（HTML）</a></p>`)}
+const engineRender=render;render=function(){engineRender();if(!s||s.paused){const top=$('app').querySelector('.top');if(top){let b=document.createElement('button');b.textContent='引擎说明';b.onclick=v2About;top.append(b)}}};
+render();
+setupOffline();
+window.addEventListener("online",checkOffline);window.addEventListener("offline",checkOffline);
+</script></body></html>
