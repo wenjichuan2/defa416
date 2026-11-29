@@ -8,3 +8,11 @@ Previous Apache attribution:
 Adapted weightedPick utility from Slay the Spire DIY (https://github.com/ZanahorioJose/slay-the-spire-zanahorio/blob/main/src/core/rng.ts), Apache License 2.0. Modified: removed TypeScript types and added empty array guard. All other new game mechanics, names, and pixel sprites are independently implemented. No proprietary game assets included. See LICENSE-Apache-2.0.txt.
 The Apache-2.0 text is included as LEXIS-V2-APACHE.txt.
 External vocabulary sources are unchanged; their respective rights and terms apply.
+
+V2.1 (2026-11-29): original EnemyEngine planner and battle adapter, inspired by upstream monster intent model. No new upstream code or artwork copied. Source is embedded in lexis-v2.html; standalone module source: lexis-v21-enemies.js. Existing AGPL-3.0 and Apache notices remain applicable.
+
+V2.2: 152 original card definitions and 17 new effect handlers, searchable catalog. No additional upstream code or art copied. Source data mirrored in lexis-v22-cards.js; runtime embedded in lexis-v2.html.
+
+V2.3: 29 original relics, 14 original potions, event hooks, weighted loot, choice shops and gear catalog. Source mirrored in lexis-v23-gear.js; runtime embedded in lexis-v2.html. No additional upstream code or art copied.
+
+V2.4: original 16 enemies, 15 events, endless cycles, achievements and collections; no additional third-party code. The new content module is embedded in the HTML.

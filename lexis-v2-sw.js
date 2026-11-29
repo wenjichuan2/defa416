@@ -1,4 +1,4 @@
-const CACHE='lexis-spire-v2-alpha1';
+const CACHE='lexis-spire-v2-4';
 const urls=["lexis-v2.html", "lexis-v2-manifest.json", "lexis-v2-icon.png", "LEXIS-V2-LICENSE.txt", "LEXIS-V2-NOTICES.txt", "LEXIS-V2-APACHE.txt"].map(x=>new URL(x,self.location.href).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(urls.map(u=>new Request(u,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
