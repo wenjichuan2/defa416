@@ -16,3 +16,7 @@ V2.2: 152 original card definitions and 17 new effect handlers, searchable catal
 V2.3: 29 original relics, 14 original potions, event hooks, weighted loot, choice shops and gear catalog. Source mirrored in lexis-v23-gear.js; runtime embedded in lexis-v2.html. No additional upstream code or art copied.
 
 V2.4: original 16 enemies, 15 events, endless cycles, achievements and collections; no additional third-party code. The new content module is embedded in the HTML.
+
+V2.5: original 32x32 pixel sprites, profession-specific starter decks, 18 additive card definitions, 5 effect handlers, pixel effects and curated learning prompts. No additional third-party code or art copied. Runtime is embedded in lexis-v2.html.
+
+V2.6: Adapted idb-keyval by Jake Archibald (Apache-2.0) request and createStore functions, embedded inline. Source: https://github.com/jakearchibald/idb-keyval/blob/main/src/index.ts. See LEXIS-V26-IDB-LICENSE.txt. PWA design references Workbox documentation; no Workbox code/library included.

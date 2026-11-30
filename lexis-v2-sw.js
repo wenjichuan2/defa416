@@ -1,5 +1,6 @@
-const CACHE='lexis-spire-v2-4';
-const urls=["lexis-v2.html", "lexis-v2-manifest.json", "lexis-v2-icon.png", "LEXIS-V2-LICENSE.txt", "LEXIS-V2-NOTICES.txt", "LEXIS-V2-APACHE.txt"].map(x=>new URL(x,self.location.href).href);
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(urls.map(u=>new Request(u,{cache:'reload'})));await self.skipWaiting()})()));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url),key=u.origin+u.pathname;if(!urls.includes(key))return;e.respondWith((async()=>{const c=await caches.open(CACHE),cached=await c.match(key);if(key.endsWith('.html')){try{const controller=new AbortController();const t=setTimeout(()=>controller.abort(),2500);let response;try{response=await fetch(new Request(key,{cache:'no-cache',signal:controller.signal}))}finally{clearTimeout(t)}if(response.ok){await c.put(key,response.clone());return response}}catch(_){}if(cached)return cached;return new Response('请联网初始化离线缓存。',{status:503})}if(cached)return cached;return fetch(e.request)})())});
+const CACHE='lexis-spire-v2-6';
+const urls=['lexis-v2.html','lexis-v2-manifest.json','lexis-v2-icon.png','LEXIS-V2-LICENSE.txt','LEXIS-V2-NOTICES.txt','LEXIS-V2-APACHE.txt','LEXIS-V26-IDB-LICENSE.txt'].map(x=>new URL(x,self.location.href).href);
+// Versioned, all-or-nothing precache. Only remove obsolete caches owned by this game.
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);try{await c.addAll(urls.map(u=>new Request(u,{cache:'reload'})))}catch(err){await caches.delete(CACHE);throw err}await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(/^lexis-spire-v2-\d+$/.test(k)&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url),key=u.origin+u.pathname;if(!urls.includes(key))return;e.respondWith((async()=>{const c=await caches.open(CACHE);const cached=await c.match(key);if(cached)return cached;try{return await fetch(e.request)}catch(err){return new Response('请联网初始化离线缓存。',{status:503})}})())});
