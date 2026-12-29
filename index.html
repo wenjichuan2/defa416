@@ -699,13 +699,7 @@ function makeDialog(){
  dialog=document.createElement('dialog');dialog.className='v2-dialog';dialog.setAttribute('aria-labelledby','v2-ai-title');dialog.innerHTML=`
  <div class="v2-dhead"><strong id="v2-ai-title">✦ DeepSeek 答疑</strong><button type="button" class="btn sm" data-v2-close-ai>关闭 ×</button></div>
  <div class="v2-dbody"><div class="v2-info" id="v2-context"></div>
- <details class="v2-api-config" id="v2-api-settings"><summary>API 设置 <span id="v2-key-status" class="mini"></span></summary>
- <div class="v2-field"><label for="v2-api-key">你的 DeepSeek API Key</label><input class="v2-input" id="v2-api-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-…（仅当前页面有效）"></div>
- <div class="v2-field"><label for="v2-model">模型</label><select class="v2-input" id="v2-model"><option value="deepseek-flash">DeepSeek Flash（默认，适合日常）</option><option value="deepseek-v4-pro">DeepSeek V4 Pro</option></select></div>
- <div class="actions"><button class="btn sm primary" id="v2-apply-key">启用 Key</button><button class="btn sm" id="v2-clear-key">清除 Key</button></div>
- <div class="mini" style="margin-top:8px">Key 只存在当前页面内存，不写入源码、本地存储或导出文件。不要使用其他人的 Key。API 由 DeepSeek 按账户计费。</div>
- <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取自己的 DeepSeek API Key</a>
- </details>
+ <div class="v4-modal-status"><span id="v2-key-status"></span><button type="button" class="btn sm" id="v4-modal-settings">AI 设置</button></div>
  <div class="v2-conversation" id="v2-conversation"></div>
  <div class="v2-presets" id="v2-presets"></div>
  <div class="v2-field"><label for="v2-question">继续提问</label><textarea class="v2-input" id="v2-question" maxlength="2000" placeholder="例如：为什么 B 选项不正确？"></textarea></div>
@@ -719,10 +713,8 @@ function makeDialog(){
   if(b.hasAttribute('data-v2-close-ai')){dialog.close();return}
   if(b.dataset.v2Preset!==undefined){$('v2-question').value=b.dataset.v2Preset;$('v2-question').focus()}
  });
- dialog.addEventListener('close',()=>{$('v2-api-key').value='';if(controller)controller.abort()});
- $('v2-apply-key').onclick=()=>{const k=$('v2-api-key').value.trim();if(!k){setStatus('请输入你自己的 API Key。',true);return}apiKey=k;$('v2-api-key').value='';updateKey();$('v2-api-settings').open=false;setStatus('Key 已在当前页面启用，发送提问时才会发起 API 请求。')};
- $('v2-clear-key').onclick=()=>{apiKey='';$('v2-api-key').value='';updateKey();setStatus('API Key 已清除。')};
- $('v2-model').onchange=()=>{apiModel=$('v2-model').value};
+ dialog.addEventListener('close',()=>{if(controller)controller.abort()});
+ $('v4-modal-settings').onclick=openSettings;
  $('v2-send').onclick=sendQuestion;
  $('v2-clear-chat').onclick=()=>{if(sending)return;chats.set(ctx.key,[]);renderConversation();setStatus('已清空本题对话。')};
  $('v2-copy').onclick=async()=>{
@@ -731,7 +723,7 @@ function makeDialog(){
  };
 }
 function setStatus(s,error=false){if(!dialog)return;const elt=dialog.querySelector('#v2-status');elt.textContent=s;elt.className='v2-status'+(error?' error':'')}
-function updateKey(){dialog.querySelector('#v2-key-status').textContent=apiKey?' · 已输入':' · 未配置';dialog.querySelector('#v2-send').disabled=sending}
+function updateKey(){dialog.querySelector('#v2-key-status').textContent=settingsText();dialog.querySelector('#v2-send').disabled=sending}
 function renderConversation(){
  const el=dialog.querySelector('#v2-conversation'),msgs=chats.get(ctx.key)||[];
  el.innerHTML=msgs.length?msgs.map(m=>`<div class="v2-message ${m.role}"><strong>${m.role==='assistant'?'DEEPSEEK':'你'}</strong>${esc(m.content)}</div>`).join(''):'<div class="mini">还没有提问。你可以针对选项继续追问，或自行输入问题。</div>';
@@ -744,8 +736,7 @@ function openAI(id,selected){
  ctx={q,selected,key:q?q.id+'|'+selected:'general'};
  const $=id=>dialog.querySelector('#'+id);
  $('v2-context').textContent=q?'题目：'+q.stem+'（'+q.chapter+' · 参考答案 '+q.answer+'）':'课程自由答疑 · 可以询问知识点、概念区别或复习方法。';
- $('v2-api-settings').open=!apiKey;$('v2-model').value=apiModel;
- $('v2-question').value='';$('v2-api-key').value='';setStatus('');updateKey();renderConversation();
+ $('v2-question').value='';setStatus('');updateKey();renderConversation();
  $('v2-presets').innerHTML=(q?['解释正确答案和考点','逐项解释为什么对或错','用通俗例子讲一下','给我一道变式练习']:['解释一个易混概念','给我一份复习建议']).map(p=>`<button class="btn sm" data-v2-preset="${esc(p)}">${esc(p)}</button>`).join('');
  if(!dialog.open)dialog.showModal();
 }
@@ -755,11 +746,11 @@ async function sendQuestion(){
  if(inlineActive){setStatus('已有题目回答正在生成，请稍候。',true);return}
  const $=id=>dialog.querySelector('#'+id),question=$('v2-question').value.trim();
  if(!question){setStatus('先输入你想问的问题。',true);$('v2-question').focus();return}
- if(!apiKey){$('v2-api-settings').open=true;setStatus('请先输入并启用你自己的 API Key。',true);return}
+ if(!apiKey){setStatus('请在全局 AI 设置中配置一次 Key，再发送。',true);openSettings();return}
  const chatCtx={...ctx},old=(chats.get(chatCtx.key)||[]).slice(-8);
  const messages=[{role:'system',content:SYSTEM},{role:'user',content:contextText(chatCtx)},{role:'assistant',content:'好的，我会结合题库和课程概念答疑。'},...old,{role:'user',content:question}];
- // No user key, chat data or API responses are saved in localStorage or printed to the console.
- sending=true;controller=new AbortController();const activeController=controller,timer=setTimeout(()=>activeController.abort(),60000);$('v2-send').disabled=true;$('v2-clear-chat').disabled=true;$('v2-model').disabled=true;$('v2-apply-key').disabled=true;$('v2-clear-key').disabled=true;setStatus('正在向 DeepSeek 提问，请稍候…');
+ // No chat data or API responses are written to the study-history store or console.
+ sending=true;controller=new AbortController();const activeController=controller,timer=setTimeout(()=>activeController.abort(),60000);$('v2-send').disabled=true;$('v2-clear-chat').disabled=true;setStatus('正在向 DeepSeek 提问，请稍候…');
  try{
    const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},body:JSON.stringify({model:apiModel,messages,thinking:{type:'disabled'},max_tokens:1500,stream:false}),signal:activeController.signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
    if(!response.ok){setStatus(apiError(response.status),true);return}
@@ -768,7 +759,7 @@ async function sendQuestion(){
    chats.set(chatCtx.key,[...old,{role:'user',content:question},{role:'assistant',content:answer}]);
    $('v2-question').value='';renderConversation();setStatus('回答已返回。你可以继续追问。');
  }catch(e){setStatus(e.name==='AbortError'?'请求已取消或等待超时，请重试。':'无法连通 DeepSeek API。可能是网络、浏览器跨域限制（CORS）或服务异常。你可以复制提问到官方网页版。',true)}
- finally{clearTimeout(timer);sending=false;controller=null;$('v2-clear-chat').disabled=false;$('v2-model').disabled=false;$('v2-apply-key').disabled=false;$('v2-clear-key').disabled=false;updateKey();const current=activeInlineContext();if(current)syncInline(current)}
+ finally{clearTimeout(timer);sending=false;controller=null;$('v2-clear-chat').disabled=false;updateKey();const current=activeInlineContext();if(current)syncInline(current)}
 }
 app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -786,7 +777,7 @@ document.head.appendChild(inStyle);
 const inlineThreads=new Map();
 let inlineActive=null;
 function inlineThread(id){
- if(!inlineThreads.has(id))inlineThreads.set(id,{draft:'',messages:[],status:'',error:false,settings:false,pending:null});
+ if(!inlineThreads.has(id))inlineThreads.set(id,{draft:'',messages:[],status:'',error:false,pending:null});
  return inlineThreads.get(id);
 }
 function inlinePanel(){
@@ -808,13 +799,9 @@ function inlineMarkup(c){
  const first=c.checked?'逐项解析这道题':'给我一点提示，先不要直接说答案';
  const firstLabel=c.checked?'逐项解析':'给我提示';
  return `<section class="v3-ai" data-v3-question="${esc(c.q.id)}" aria-label="当前题目 DeepSeek答疑">
- <div class="v3-ai-h"><div><strong>✦ DeepSeek 题目答疑</strong><small>直接在本题下方提问和追问</small></div><span class="v3-state ${apiKey?'on':''}" data-v3-keybadge>${apiKey?'已启用 Key':'未配置 Key'}</span></div>
+ <div class="v3-ai-h"><div><strong>✦ DeepSeek 题目答疑</strong><small>直接在本题下方提问和追问</small></div><div class="v4-ai-state-box"><span class="v3-state ${apiKey?'on':''}" data-v3-keybadge>${apiKey?'全局已配置':'未配置 Key'}</span><button type="button" class="v4-inline-settings" data-v4-inline-settings ${apiKey?'hidden':''}>去全局设置</button></div></div>
  <div class="v3-ai-body">
- <details class="v3-settings" data-v3-settings ${t.settings?'open':''}><summary>API 设置 · ${apiKey?'已启用':'输入你的 API Key'}</summary>
- <div class="v2-field"><label>DeepSeek API Key<input class="v2-input" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" data-v3-key placeholder="sk-…（仅当前页面有效）"></label></div>
- <div class="v2-field"><label>模型<select class="v2-input" data-v3-model><option value="deepseek-flash" ${apiModel==='deepseek-flash'?'selected':''}>DeepSeek Flash（默认）</option><option value="deepseek-v4-pro" ${apiModel==='deepseek-v4-pro'?'selected':''}>DeepSeek V4 Pro</option></select></label></div>
- <div class="v3-key-row"><button type="button" class="btn sm primary" data-v3-enable>启用 Key</button><button type="button" class="btn sm" data-v3-clear-key>清除 Key</button><a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取 Key</a></div>
- <div class="mini">Key 只在页面内存中使用，不写入浏览器长期存储或仓库；刷新后需重新输入。</div></details>
+
  <div class="v3-chat" data-v3-chat aria-live="polite"></div>
  <div class="v3-quick"><button type="button" data-v3-quick="${esc(first)}">${esc(firstLabel)}</button><button type="button" data-v3-quick="请完整讲解这道题，逐项分析对错。">AI 讲解整题</button><button type="button" data-v3-quick="请用一个容易理解的例子解释这个考点。">举例理解</button></div>
  <textarea data-v3-input class="v3-input" maxlength="2000" placeholder="输入你的疑问，例如：为什么 B 项不正确？" aria-label="针对当前题目的提问">${esc(t.draft)}</textarea>
@@ -829,8 +816,8 @@ function syncInline(c,scroll=false){
  chat.innerHTML=t.messages.map(m=>`<div class="v3-msg ${m.role}"><strong>${m.role==='assistant'?'DEEPSEEK':'你'}</strong>${esc(m.content)}</div>`).join('')+(t.pending?`<div class="v3-msg user"><strong>你</strong>${esc(t.pending)}</div><div class="v3-think"><i></i> 正在生成回答…</div>`:'');
  if(scroll)chat.scrollTop=chat.scrollHeight;
  const status=panel.querySelector('[data-v3-status]');status.textContent=t.status;status.className='v3-status'+(t.error?' error':'');
- const badge=panel.querySelector('[data-v3-keybadge]');badge.textContent=apiKey?'已启用 Key':'未配置 Key';badge.className='v3-state'+(apiKey?' on':'');
- panel.querySelector('[data-v3-settings] summary').textContent='API 设置 · '+(apiKey?'已启用':'输入你的 API Key');
+ const badge=panel.querySelector('[data-v3-keybadge]');badge.textContent=apiKey?'全局已配置':'未配置 Key';badge.className='v3-state'+(apiKey?' on':'');
+ panel.querySelector('[data-v4-inline-settings]').hidden=!!apiKey;
  const busy=!!inlineActive||sending;
  panel.querySelector('[data-v3-send]').disabled=busy;
  panel.querySelector('[data-v3-send]').textContent=t.pending?'回答生成中…':'发送给 DeepSeek';
@@ -839,17 +826,9 @@ function syncInline(c,scroll=false){
 }
 function inlineStatus(c,message,error=false){const t=inlineThread(c.q.id);t.status=message;t.error=error;syncInline(c)}
 function bindInline(c,panel){
- const t=inlineThread(c.q.id),get=s=>panel.querySelector(s),field=get('[data-v3-input]'),settings=get('[data-v3-settings]'),keyField=get('[data-v3-key]');
+ const t=inlineThread(c.q.id),get=s=>panel.querySelector(s),field=get('[data-v3-input]');
  field.addEventListener('input',()=>{t.draft=field.value});
- settings.addEventListener('toggle',()=>{t.settings=settings.open});
- get('[data-v3-model]').addEventListener('change',e=>{apiModel=e.target.value});
- get('[data-v3-enable]').onclick=()=>{
-   const k=keyField.value.trim();if(!k){inlineStatus(c,'请输入自己的 API Key。',true);return}
-   apiKey=k;keyField.value='';settings.open=false;t.settings=false;
-   if(dialog)updateKey();
-   inlineStatus(c,'Key 已启用，可直接点击讲解或输入问题发送。');
- };
- get('[data-v3-clear-key]').onclick=()=>{apiKey='';keyField.value='';if(dialog)updateKey();inlineStatus(c,'API Key 已清除。')};
+ get('[data-v4-inline-settings]').onclick=openSettings;
  get('[data-v3-send]').onclick=()=>sendInline(c,field.value);
  for(const button of panel.querySelectorAll('[data-v3-quick]'))button.onclick=()=>{field.value=button.dataset.v3Quick;t.draft=field.value;sendInline(c,field.value)};
  get('[data-v3-reset]').onclick=()=>{if(t.pending)return;t.messages=[];t.status='已清空本题对话。';t.error=false;syncInline(c)};
@@ -864,7 +843,7 @@ async function sendInline(c,question){
  const t=inlineThread(c.q.id),panel=inlinePanel();question=(question||'').trim();
  if(!question){inlineStatus(c,'先输入具体问题，或点击快捷讲解。',true);return}
  if(inlineActive||sending){inlineStatus(c,'已有回答正在生成，请稍候。',true);return}
- if(!apiKey){t.settings=true;if(panel&&panel.dataset.v3Question===c.q.id){panel.querySelector('[data-v3-settings]').open=true;panel.querySelector('[data-v3-key]').focus()}inlineStatus(c,'请先输入并启用你自己的 API Key，再发送。',true);return}
+ if(!apiKey){inlineStatus(c,'请先在全局设置配置一次 Key，再发送。',true);openSettings();return}
  if(question.length>2000)question=question.slice(0,2000);
  const old=t.messages.slice(-8),requestDraft=t.draft;
  const messages=[{role:'system',content:SYSTEM},{role:'user',content:inlinePromptText(c)},{role:'assistant',content:'好的，我会结合本题作答状态与课程知识解释。'},...old,{role:'user',content:question}];
@@ -891,6 +870,128 @@ renderQuestion=function(){
  const panel=inlinePanel();if(panel)bindInline(c,panel)
 };
 
+// One global configuration for every question, including across a same-tab reload.
+const CONFIG_KEY='defa416_deepseek_config_v1';
+let settingsDialog=null,remembered=false,settingsHeader=null;
+function readConfig(key,storage){
+ try{
+   const cfg=JSON.parse(storage.getItem(key)||'null');
+   if(cfg&&typeof cfg.key==='string'&&cfg.key.trim())return {key:cfg.key.trim(),model:cfg.model==='deepseek-v4-pro'?'deepseek-v4-pro':'deepseek-flash'};
+ }catch(e){}
+ return null
+}
+function loadGlobalConfig(){
+ let saved=null,sessionConfig=null;
+ try{saved=readConfig(CONFIG_KEY,localStorage)}catch(e){}
+ try{sessionConfig=readConfig(CONFIG_KEY,sessionStorage)}catch(e){}
+ const cfg=sessionConfig||saved;
+ if(cfg){apiKey=cfg.key;apiModel=cfg.model}
+ remembered=!!(saved&&cfg&&saved.key===cfg.key);
+}
+function storeGlobalConfig(){
+ const payload=JSON.stringify({key:apiKey,model:apiModel});
+ let failed=false;
+ try{sessionStorage.setItem(CONFIG_KEY,payload)}catch(e){failed=true}
+ try{
+   if(remembered)localStorage.setItem(CONFIG_KEY,payload);
+   else localStorage.removeItem(CONFIG_KEY)
+ }catch(e){failed=true}
+ return !failed
+}
+function clearGlobalConfig(){
+ apiKey='';remembered=false;
+ let ok=true;
+ try{sessionStorage.removeItem(CONFIG_KEY)}catch(e){ok=false}
+ try{localStorage.removeItem(CONFIG_KEY)}catch(e){ok=false}
+ return ok
+}
+function settingsText(){
+ return apiKey?'已配置 · 全部题目共用':'尚未配置 API Key'
+}
+function syncGlobalConfig(note){
+ if(settingsHeader){
+   settingsHeader.textContent='AI 设置';
+   settingsHeader.title=settingsText();
+   settingsHeader.classList.toggle('configured',!!apiKey);
+   settingsHeader.setAttribute('aria-label','AI 设置，'+settingsText());
+ }
+ if(dialog){updateKey();if(note)setStatus(note)}
+ const c=activeInlineContext();
+ if(c){if(note){const t=inlineThread(c.q.id);t.status=note;t.error=false}syncInline(c)}
+ if(settingsDialog){
+   const el=settingsDialog.querySelector('#v4-config-status');
+   el.textContent=settingsText();
+   el.className='v4-config-state'+(apiKey?' on':'')
+ }
+}
+function settingsNotice(message,error=false){
+ const e=settingsDialog.querySelector('#v4-setting-notice');e.textContent=message;e.className='v2-status'+(error?' error':'')
+}
+function makeGlobalSettings(){
+ settingsDialog=document.createElement('dialog');
+ settingsDialog.className='v2-dialog v4-dialog';
+ settingsDialog.setAttribute('aria-labelledby','v4-title');
+ settingsDialog.innerHTML=`
+ <div class="v2-dhead"><strong id="v4-title">DeepSeek 全局设置</strong><button class="btn sm" type="button" id="v4-close">关闭 ×</button></div>
+ <div class="v2-dbody">
+ <div class="v4-config-state" id="v4-config-status"></div>
+ <p class="v4-help">只需在这里配置一次，章节练习、错题本和自由答疑都使用同一个 API Key 与模型。</p>
+ <div class="v2-field"><label for="v4-api-key">DeepSeek API Key</label><input class="v2-input" id="v4-api-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="sk-…"></div>
+ <div class="mini">已配置时，留空可保留原 Key；输入新的 Key 可替换。</div>
+ <div class="v2-field"><label for="v4-model">默认模型</label><select class="v2-input" id="v4-model"><option value="deepseek-flash">DeepSeek Flash（默认）</option><option value="deepseek-v4-pro">DeepSeek V4 Pro</option></select></div>
+ <label class="v4-remember"><input type="checkbox" id="v4-remember"><span><b>在此设备记住 Key</b><small>可选。默认只在当前浏览器标签页保存，刷新仍可继续使用。勾选后会存入本机浏览器，关闭再打开也能使用。仅建议在私人设备使用；同源网页脚本可能读取该 Key。</small></span></label>
+ <div class="v2-status" id="v4-setting-notice" role="status" aria-live="polite"></div>
+ <div class="v4-settings-actions"><button type="button" class="btn primary" id="v4-save">保存并返回</button><button type="button" class="btn" id="v4-forget">清除 Key</button></div>
+ <p class="mini">Key 不写入 GitHub 仓库、不附在学习记录中。API 使用由 DeepSeek 按账户计费。<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取你的 API Key</a></p>
+ </div>`;
+ document.body.appendChild(settingsDialog);
+ const get=id=>settingsDialog.querySelector('#'+id);
+ get('v4-close').onclick=()=>settingsDialog.close();
+ settingsDialog.addEventListener('close',()=>{get('v4-api-key').value=''});
+ get('v4-save').onclick=()=>{
+   const entered=get('v4-api-key').value.trim();
+   if(!entered&&!apiKey){settingsNotice('请输入你自己的 DeepSeek API Key。',true);get('v4-api-key').focus();return}
+   if(entered)apiKey=entered;
+   apiModel=get('v4-model').value==='deepseek-v4-pro'?'deepseek-v4-pro':'deepseek-flash';
+   remembered=!!get('v4-remember').checked;
+   get('v4-api-key').value='';
+   const ok=storeGlobalConfig();
+   syncGlobalConfig('全局 API 已配置。点击讲解或发送即可，无需逐题设置。');
+   if(ok)settingsDialog.close();
+   else settingsNotice('Key 已在当前页面启用，但浏览器拒绝存储，刷新后可能需重新输入。',true)
+ };
+ get('v4-forget').onclick=()=>{
+   const ok=clearGlobalConfig();
+   get('v4-api-key').value='';get('v4-remember').checked=false;
+   syncGlobalConfig('全局 API Key 已清除。');
+   settingsNotice(ok?'已清除本页面和浏览器内保存的 Key。':'当前页面 Key 已清除，但浏览器存储可能无法删除，请检查浏览器站点数据。',!ok);
+ };
+}
+function openSettings(){
+ if(!settingsDialog)makeGlobalSettings();
+ const get=id=>settingsDialog.querySelector('#'+id);
+ get('v4-api-key').value='';get('v4-api-key').placeholder=apiKey?'已配置，留空即可保留':'sk-…';
+ get('v4-model').value=apiModel;get('v4-remember').checked=remembered;
+ settingsNotice('');syncGlobalConfig();
+ if(!settingsDialog.open)settingsDialog.showModal();
+}
+function installGlobalSettings(){
+ const style=document.createElement('style');
+ style.textContent=`
+ .v4-head-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}.v4-head-actions .topbtn{white-space:nowrap;min-height:35px}.v4-global-button{background:#ecf1ff;border-color:#c5d2f7;color:#304e9a;font-weight:700}.v4-global-button.configured::before{content:'';display:inline-block;width:7px;height:7px;background:#26956d;border-radius:50%;margin-right:5px;vertical-align:1px}.v4-head-actions #homeBtn{font-weight:650}.v4-inline-settings{border:0;background:transparent;font:inherit;color:#3858b3;font-size:11px;font-weight:750;padding:3px 0;white-space:nowrap}.v4-inline-settings[hidden]{display:none!important}.v4-ai-state-box{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.v4-modal-status{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:11px 12px;background:#fff;border:1px solid #dce3f2;border-radius:11px;margin:10px 0;color:#52617b;font-size:13px}.v4-config-state{display:inline-flex;background:#edf1fb;color:#506389;border-radius:10px;font-size:13px;font-weight:750;padding:8px 10px}.v4-config-state.on{background:#e8f7ee;color:#167b5a}.v4-help{font-size:13px;line-height:1.65;color:#52617b;margin:9px 0 12px}.v4-remember{display:flex;align-items:flex-start;gap:10px;border:1px solid #dce3f2;padding:11px 12px;border-radius:12px;background:#fff;margin-top:12px;cursor:pointer}.v4-remember input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--blue);flex:none}.v4-remember b{font-size:13px;color:var(--ink);display:block}.v4-remember small{font-size:11px;color:#67758b;display:block;line-height:1.65;margin-top:3px}.v4-settings-actions{display:flex;gap:8px;align-items:center;margin:10px 0 12px}.v4-settings-actions .btn{flex:1}.v4-dialog .v2-dbody .v2-input{font-size:16px}
+ @media(max-width:560px){.head{gap:5px;padding:10px 12px}.head .brand{font-size:16px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1}.head .brand small{display:none}.v4-head-actions{gap:6px}.v4-head-actions .topbtn{padding:6px 10px;font-size:12px}}
+ `;
+ document.head.appendChild(style);
+ const head=document.querySelector('.head'),home=document.getElementById('homeBtn');
+ const group=document.createElement('div');group.className='v4-head-actions';
+ settingsHeader=document.createElement('button');settingsHeader.type='button';settingsHeader.className='topbtn v4-global-button';settingsHeader.textContent='AI 设置';settingsHeader.onclick=openSettings;
+ // Keep the original home-button listener but give it a more compact mobile label.
+ home.textContent='首页';home.title='返回首页 / 退出练习';
+ group.appendChild(settingsHeader);group.appendChild(home);head.appendChild(group);
+ loadGlobalConfig();syncGlobalConfig();
+}
+
+installGlobalSettings();
 renderHome();
 })();
 
