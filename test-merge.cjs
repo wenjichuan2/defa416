@@ -1,0 +1,25 @@
+const M=require('./cloud-merge.js'),assert=require('node:assert/strict');
+const A='a'.repeat(8)+'-aaaa-aaaa-aaaa-'+'a'.repeat(12),B=A.replaceAll('a','b'),q='绪论-single-1',q2='第一章-multi-1';
+function record(id,good,ts,run){return {id,correct:good,ts,selected:good?'A':'B',answer:'A',mode:'chapter',title:'练习',run}}
+const empty=M.clean({});
+const phone={...empty,attempts:{[q]:{correct:1,wrong:1,last:11}},wrong:[q],star:[q],history:[record(q,false,10,'phone'),record(q,true,11,'phone')]};
+const pad={...empty,attempts:{[q]:{correct:1,wrong:0,last:13},[q2]:{correct:0,wrong:1,last:14}},wrong:[q2],history:[record(q,true,13,'pad'),record(q2,false,14,'pad')]};
+const ev=(actor,seq,at,op)=>({actor,seq,at,op});
+const e1=ev(A,1,100,M.patch({},phone,true)),e2=ev(B,1,101,M.patch({},pad,true));
+let s=M.apply({},[e1,e2]);assert.equal(s.progress.attempts[q].correct,2);assert.equal(s.progress.attempts[q].wrong,1);
+assert.equal(s.progress.history.length,4);assert.deepEqual(new Set(s.progress.wrong),new Set([q,q2]));
+assert.equal(s.progress.star.includes(q),true);
+console.log('PASS phone + iPad legacy histories merge, counts add');
+const restored=M.apply(s,[e1,e2]);assert.deepEqual(restored,s);
+console.log('PASS retry after acknowledged sync never duplicates attempts');
+const before=M.clone(s.progress),after=M.clone(before);after.wrong=after.wrong.filter(x=>x!==q);after.star=[];after.attempts[q].correct++;after.history.push(record(q,true,201,'phone2'));after.resume={ids:[q,q2],index:1,selected:{[q]:['A']},checked:{[q]:true},mode:'all',title:'全库'};
+const e3=ev(A,2,200,M.patch(before,after));s=M.apply(s,[e3]);assert.equal(s.progress.attempts[q].correct,3);assert.equal(s.progress.wrong.includes(q),false);assert.equal(s.progress.star.includes(q),false);assert.equal(s.progress.resume.index,1);
+console.log('PASS continued practice, unstar and wrong-list removal sync');
+const older=ev(B,2,150,{flags:{wrong:{[q]:true},star:{[q]:true}},resume:{ids:[q],index:0}});
+s=M.apply(s,[older]);assert.equal(s.progress.wrong.includes(q),false);assert.equal(s.progress.star.includes(q),false);assert.equal(s.progress.resume.index,1);
+console.log('PASS delayed older device does not overwrite newer flags/progress');
+const dirty={...phone,apiKey:'sk-private',password:'secret',history:[{...phone.history[0],secret:'do not send'}]};
+const payload=JSON.stringify(M.patch({},dirty,true));assert.ok(!payload.includes('sk-private')&&!payload.includes('password')&&!payload.includes('do not send'));
+console.log('PASS explicit allowlist excludes keys/credentials');
+const late=ev(B,3,300,{flags:{},attempts:{[q]:{correct:1,wrong:0,last:300}}});const retry=M.apply(s,[late]);assert.equal(retry.progress.attempts[q].correct,4);
+console.log('PASS second device can continue from merged state');
