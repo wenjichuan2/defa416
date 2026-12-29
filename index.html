@@ -1135,4 +1135,114 @@ app.addEventListener('click',e=>{
 renderHome();
 })(typeof globalThis!=='undefined'?globalThis:this);
 
+</script><script>
+(()=> {
+'use strict';
+// Move the actual, already-bound AI panel; never duplicate its request handlers or state.
+const wide=window.matchMedia('(min-width: 900px)');
+const style=document.createElement('style');
+style.id='v7-split-style';
+style.textContent=`
+.v7-workspace,.v7-left,.v7-side{min-width:0}
+.v7-side[hidden]{display:none!important}
+@media(min-width:900px){
+ body.v7-practice{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+ body.v7-practice>header{flex:0 0 auto;position:relative;top:auto}
+ body.v7-practice>header .head{max-width:1500px;padding:10px 20px}
+ body.v7-practice>#app{flex:1 1 0;min-height:0;width:100%;max-width:1500px;margin:0 auto;padding:12px 20px 0;overflow:hidden}
+ body.v7-practice>#bar{flex:0 0 auto}
+ body.v7-practice .footerbar{position:static;inset:auto;padding:9px max(20px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom))}
+ body.v7-practice .footerbar .inner{max-width:1460px;gap:10px}
+ .v7-workspace{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:16px;align-items:stretch}
+ .v7-left{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;padding:0 3px 14px 0}
+ .v7-left .qhead{margin:0 0 7px}.v7-left .progressbar{margin:8px 0 12px}
+ .v7-left .question{padding:18px 19px;border-radius:16px}
+ .v7-left .question h2{font-size:19px;line-height:1.65;margin:11px 0 17px}
+ .v7-left .opts{gap:9px}.v7-left .opt{min-height:48px;padding:10px 12px;font-size:15px;line-height:1.55}
+ .v7-left .ans{margin-top:13px;padding:12px 13px}
+ .v7-left .actions{margin-top:12px}
+ .v7-side{min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:14px}
+ .v7-side>.v3-ai{min-height:0;max-height:100%;flex:1 1 auto;margin:0;border-radius:16px;display:flex;flex-direction:column;background:#f6f8ff;overflow:hidden}
+ .v7-side .v3-ai-h{flex:none;padding:14px 15px 11px;border-bottom:1px solid #e0e7f6}
+ .v7-side .v3-ai-h strong{font-size:16px}.v7-side .v3-ai-h small{font-size:12px}
+ .v7-side .v3-ai-body{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior-y:contain;padding:0 14px 12px}
+ .v7-side .v3-quick{order:-1;flex:none;margin:10px 0 9px;gap:6px}
+ .v7-side .v3-quick button{font-size:12px;padding:7px 9px;flex:0 1 auto}
+ .v7-side .v3-chat{flex:1 1 0;min-height:45px;max-height:none;height:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;margin:0 0 10px;padding:2px 2px 5px}
+ .v7-side .v3-chat:empty{display:flex;justify-content:center;align-items:center}
+ .v7-side .v3-chat:empty::before{content:"针对左边的题目直接提问";font-size:13px;color:#7885a3;text-align:center;padding:14px}
+ .v7-side .v3-msg{font-size:15px;line-height:1.75;flex-shrink:0}
+ .v7-side .v3-think{flex-shrink:0}
+ .v7-side .v3-input{flex:0 0 auto;min-height:64px;height:76px;max-height:160px;resize:vertical}
+ .v7-side .v3-ai-actions{flex:none;gap:6px;margin-top:8px;align-items:center}
+ .v7-side .v3-ai-actions .btn{padding:9px 10px;font-size:12px}
+ .v7-side [data-v3-send]{flex:1 1 auto}
+ .v7-side .v3-status,.v7-side .v3-disclaimer{flex:none;font-size:11px}
+ .v7-side .v3-disclaimer{margin-top:6px;line-height:1.45}
+}
+@media(min-width:900px) and (max-height:540px){
+ body.v7-practice>#app{padding-top:7px}
+ .v7-side .v3-ai-h{padding:8px 12px}
+ .v7-side .v3-input{height:62px;min-height:62px}
+ .v7-side .v3-chat{min-height:50px}
+ .v7-side .v3-ai-body{padding-bottom:8px}
+}
+`;
+document.head.appendChild(style);
+function relocate(workspace){
+ if(!workspace)return;
+ const left=workspace.querySelector('.v7-left'),side=workspace.querySelector('.v7-side');
+ const panel=workspace.querySelector('.v3-ai'),card=left?.querySelector('.question');
+ if(!panel||!side||!card)return;
+ const target=wide.matches?side:card;
+ if(panel.parentElement!==target)target.appendChild(panel);
+ // A narrow viewport retains the original in-question AI panel.
+ side.hidden=!wide.matches;
+ const hint=panel.querySelector('.v3-ai-h small');
+ if(hint)hint.textContent=wide.matches?'与左侧当前题目同步':'直接在本题下方提问和追问';
+}
+function syncBody(){
+ document.body.classList.toggle('v7-practice',!!app.querySelector('.v7-workspace'));
+}
+const prevQuestion=renderQuestion;
+renderQuestion=function(){
+ const previous=app.querySelector('.v7-workspace'),oldPanel=previous?.querySelector('.v3-ai');
+ const oldId=oldPanel?.dataset.v3Question;
+ const oldLeft=previous?.querySelector('.v7-left');
+ const oldScroll=oldLeft?.scrollTop||0;
+ const oldChat=oldPanel?.querySelector('[data-v3-chat]');
+ const chatScroll=oldChat?.scrollTop||0;
+ const wasNearBottom=!oldChat||oldChat.scrollHeight-oldChat.scrollTop-oldChat.clientHeight<30;
+ prevQuestion();
+ const panel=app.querySelector('.v3-ai'),card=app.querySelector('.question');
+ if(!panel||!card){syncBody();return}
+ const workspace=document.createElement('div');workspace.className='v7-workspace';
+ const left=document.createElement('section');left.className='v7-left';left.setAttribute('aria-label','题目与作答');
+ const side=document.createElement('aside');side.className='v7-side';side.setAttribute('aria-label','当前题目的 AI 答疑');
+ // Existing app controls remain descendants of app, so all delegated events continue working.
+ for(const child of Array.from(app.children))left.appendChild(child);
+ workspace.appendChild(left);workspace.appendChild(side);app.appendChild(workspace);
+ relocate(workspace);syncBody();
+ const same=oldId===panel.dataset.v3Question;
+ if(same)left.scrollTop=oldScroll;
+ requestAnimationFrame(()=>{
+  if(!workspace.isConnected)return;
+  if(same&&wide.matches)left.scrollTop=oldScroll;
+  const chat=panel.querySelector('[data-v3-chat]');
+  if(chat)chat.scrollTop=same&&!wasNearBottom?chatScroll:chat.scrollHeight;
+ });
+};
+const onWidth=()=>{
+ const workspace=app.querySelector('.v7-workspace');
+ if(!workspace)return;
+ relocate(workspace);syncBody();
+ const chat=workspace.querySelector('[data-v3-chat]');
+ requestAnimationFrame(()=>{if(chat)chat.scrollTop=chat.scrollHeight});
+};
+if(wide.addEventListener)wide.addEventListener('change',onWidth);else if(wide.addListener)wide.addListener(onWidth);
+// Leaving question view (home, history, score, empty wrong-book) restores normal scrolling.
+if(typeof MutationObserver==='function')new MutationObserver(syncBody).observe(app,{childList:true});
+syncBody();
+})();
+
 </script></body></html>
