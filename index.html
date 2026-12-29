@@ -752,6 +752,7 @@ function openAI(id,selected){
 function apiError(code){return ({400:'API 请求格式或模型配置不被接受。',401:'API Key 无效或已过期，请重新输入。',402:'API 账户余额不足，请检查 DeepSeek 余额。',403:'API 访问被拒绝，请检查账户权限。',404:'API 接口或模型暂不可用。',429:'请求过于频繁，请稍后再试。',500:'DeepSeek 服务暂时异常。',503:'DeepSeek 服务繁忙，请稍后再试。'})[code]||'DeepSeek 请求失败（HTTP '+code+'）。'}
 async function sendQuestion(){
  if(sending||!ctx)return;
+ if(inlineActive){setStatus('已有题目回答正在生成，请稍候。',true);return}
  const $=id=>dialog.querySelector('#'+id),question=$('v2-question').value.trim();
  if(!question){setStatus('先输入你想问的问题。',true);$('v2-question').focus();return}
  if(!apiKey){$('v2-api-settings').open=true;setStatus('请先输入并启用你自己的 API Key。',true);return}
@@ -767,7 +768,7 @@ async function sendQuestion(){
    chats.set(chatCtx.key,[...old,{role:'user',content:question},{role:'assistant',content:answer}]);
    $('v2-question').value='';renderConversation();setStatus('回答已返回。你可以继续追问。');
  }catch(e){setStatus(e.name==='AbortError'?'请求已取消或等待超时，请重试。':'无法连通 DeepSeek API。可能是网络、浏览器跨域限制（CORS）或服务异常。你可以复制提问到官方网页版。',true)}
- finally{clearTimeout(timer);sending=false;controller=null;$('v2-clear-chat').disabled=false;$('v2-model').disabled=false;$('v2-apply-key').disabled=false;$('v2-clear-key').disabled=false;updateKey()}
+ finally{clearTimeout(timer);sending=false;controller=null;$('v2-clear-chat').disabled=false;$('v2-model').disabled=false;$('v2-apply-key').disabled=false;$('v2-clear-key').disabled=false;updateKey();const current=activeInlineContext();if(current)syncInline(current)}
 }
 app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -776,6 +777,120 @@ app.addEventListener('click',e=>{
  else if(b.hasAttribute('data-v2-export'))exportHistory();
  else if(b.hasAttribute('data-v2-ai'))openAI(b.dataset.v2Ai,b.dataset.v2Selected||'');
 });
+// Inline AI assistance inside each practice question.
+const inStyle=document.createElement('style');
+inStyle.textContent=`
+.v3-ai{margin-top:17px;border:1px solid #cbd9f5;border-radius:15px;background:#f7f9ff;overflow:hidden;text-align:left}.v3-ai-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 13px 10px}.v3-ai-h strong{font-size:15px;color:#2f4b99}.v3-ai-h small{display:block;font-size:12px;color:#67768d;margin-top:2px}.v3-state{font-size:11px;border-radius:6px;background:#e9efff;color:#3957ae;padding:4px 7px;white-space:nowrap}.v3-state.on{background:#e6f6ec;color:#167b5a}.v3-ai-body{padding:0 13px 13px}.v3-settings{border:1px solid #dce3f2;background:white;border-radius:10px;padding:8px 10px;margin:0 0 11px}.v3-settings summary{font-size:12px;color:#3c579c;cursor:pointer;font-weight:700}.v3-settings summary::marker{color:#5c75bd}.v3-settings .v2-field{margin:8px 0}.v3-settings .v3-key-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.v3-settings .v2-input{font-size:16px;min-width:0}.v3-settings .v2-field label{font-size:12px}.v3-settings .mini{font-size:11px;margin:6px 0}.v3-settings a{font-size:12px}.v3-input{width:100%;font:inherit;font-size:16px;line-height:1.6;border:1px solid #d3ddf0;border-radius:11px;color:var(--ink);background:white;min-height:76px;padding:9px 11px;resize:vertical;display:block;box-sizing:border-box}.v3-input:focus{outline:2px solid #a4b6eb;outline-offset:1px}.v3-ai-actions{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0 0;align-items:center}.v3-ai-actions .btn{padding:9px 11px;font-size:13px;line-height:1.4}.v3-quick{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 9px}.v3-quick button{cursor:pointer;text-align:center;background:#fff;border:1px solid #d3ddf2;border-radius:9px;padding:7px 9px;line-height:1.4;font-size:12px;font-weight:650;color:#335499}.v3-quick button:disabled{opacity:.5}.v3-disclaimer{font-size:11px;color:#63708a;line-height:1.6;margin-top:8px}.v3-chat{display:flex;flex-direction:column;gap:9px;max-height:420px;overflow:auto;scrollbar-width:thin;margin-bottom:10px}.v3-chat:empty{display:none}.v3-msg{padding:10px 12px;border-radius:11px;line-height:1.8;white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere}.v3-msg.user{align-self:flex-end;background:#e8edff;max-width:91%}.v3-msg.assistant{background:white;border:1px solid #dce5f5}.v3-msg strong{display:block;color:#4e6192;font-size:11px;margin-bottom:3px;letter-spacing:.02em}.v3-status{font-size:12px;color:#60708a;line-height:1.6;margin-top:8px}.v3-status:empty{display:none}.v3-status.error{color:var(--red)}.v3-think{font-size:12px;color:#596e99;display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid #e0e7f5;background:white;border-radius:10px}.v3-think i{width:8px;height:8px;border-radius:50%;background:#536dde;animation:v3-pulse 1.2s ease-in-out infinite alternate}@keyframes v3-pulse{from{opacity:.35}to{opacity:1}}@media(prefers-reduced-motion:reduce){.v3-think i{animation:none}}@media(max-width:560px){.v3-ai-h{padding:10px 11px 8px}.v3-ai-body{padding:0 10px 11px}.v3-ai-h strong{font-size:14px}.v3-ai-h small{font-size:11px}.v3-msg{font-size:14px;padding:9px 10px}.v3-quick button{font-size:12px;padding:7px 8px}}
+`;
+document.head.appendChild(inStyle);
+const inlineThreads=new Map();
+let inlineActive=null;
+function inlineThread(id){
+ if(!inlineThreads.has(id))inlineThreads.set(id,{draft:'',messages:[],status:'',error:false,settings:false,pending:null});
+ return inlineThreads.get(id);
+}
+function inlinePanel(){
+ return app.querySelector('.v3-ai');
+}
+function inlineContext(q,selected,checked){
+ return {q,selected,key:q.id,checked};
+}
+function activeInlineContext(){
+ if(view!=='question'||!session||session.exam)return null;
+ const q=currentQ();if(!q)return null;
+ return inlineContext(q,(session.selected[q.id]||[]).slice().sort().join(''),!!session.checked[q.id])
+}
+function inlinePromptText(c){
+ return contextText(c)+'\n作答状态：'+(c.checked?'已经提交答案，可直接解释参考答案及每个选项。':'尚未提交。默认先给提示；如果用户明确要求答案或完整讲解，可以直接解答。')
+}
+function inlineMarkup(c){
+ const t=inlineThread(c.q.id);
+ const first=c.checked?'逐项解析这道题':'给我一点提示，先不要直接说答案';
+ const firstLabel=c.checked?'逐项解析':'给我提示';
+ return `<section class="v3-ai" data-v3-question="${esc(c.q.id)}" aria-label="当前题目 DeepSeek答疑">
+ <div class="v3-ai-h"><div><strong>✦ DeepSeek 题目答疑</strong><small>直接在本题下方提问和追问</small></div><span class="v3-state ${apiKey?'on':''}" data-v3-keybadge>${apiKey?'已启用 Key':'未配置 Key'}</span></div>
+ <div class="v3-ai-body">
+ <details class="v3-settings" data-v3-settings ${t.settings?'open':''}><summary>API 设置 · ${apiKey?'已启用':'输入你的 API Key'}</summary>
+ <div class="v2-field"><label>DeepSeek API Key<input class="v2-input" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" data-v3-key placeholder="sk-…（仅当前页面有效）"></label></div>
+ <div class="v2-field"><label>模型<select class="v2-input" data-v3-model><option value="deepseek-flash" ${apiModel==='deepseek-flash'?'selected':''}>DeepSeek Flash（默认）</option><option value="deepseek-v4-pro" ${apiModel==='deepseek-v4-pro'?'selected':''}>DeepSeek V4 Pro</option></select></label></div>
+ <div class="v3-key-row"><button type="button" class="btn sm primary" data-v3-enable>启用 Key</button><button type="button" class="btn sm" data-v3-clear-key>清除 Key</button><a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取 Key</a></div>
+ <div class="mini">Key 只在页面内存中使用，不写入浏览器长期存储或仓库；刷新后需重新输入。</div></details>
+ <div class="v3-chat" data-v3-chat aria-live="polite"></div>
+ <div class="v3-quick"><button type="button" data-v3-quick="${esc(first)}">${esc(firstLabel)}</button><button type="button" data-v3-quick="请完整讲解这道题，逐项分析对错。">AI 讲解整题</button><button type="button" data-v3-quick="请用一个容易理解的例子解释这个考点。">举例理解</button></div>
+ <textarea data-v3-input class="v3-input" maxlength="2000" placeholder="输入你的疑问，例如：为什么 B 项不正确？" aria-label="针对当前题目的提问">${esc(t.draft)}</textarea>
+ <div class="v3-ai-actions"><button type="button" class="btn primary" data-v3-send>发送给 DeepSeek</button><button type="button" class="btn sm" data-v3-copy>复制提问</button><button type="button" class="btn sm" data-v3-reset>清空本题对话</button></div>
+ <div class="v3-status" data-v3-status role="status" aria-live="polite"></div>
+ <div class="v3-disclaimer">点击发送或快捷讲解会把本题、你的作答及本题最近对话发送给 DeepSeek 官方 API，并由你的账户计费。<a href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">网页版备用</a>。</div>
+ </div></section>`
+}
+function syncInline(c,scroll=false){
+ const panel=inlinePanel();if(!panel||panel.dataset.v3Question!==c.q.id)return;
+ const t=inlineThread(c.q.id),chat=panel.querySelector('[data-v3-chat]');
+ chat.innerHTML=t.messages.map(m=>`<div class="v3-msg ${m.role}"><strong>${m.role==='assistant'?'DEEPSEEK':'你'}</strong>${esc(m.content)}</div>`).join('')+(t.pending?`<div class="v3-msg user"><strong>你</strong>${esc(t.pending)}</div><div class="v3-think"><i></i> 正在生成回答…</div>`:'');
+ if(scroll)chat.scrollTop=chat.scrollHeight;
+ const status=panel.querySelector('[data-v3-status]');status.textContent=t.status;status.className='v3-status'+(t.error?' error':'');
+ const badge=panel.querySelector('[data-v3-keybadge]');badge.textContent=apiKey?'已启用 Key':'未配置 Key';badge.className='v3-state'+(apiKey?' on':'');
+ panel.querySelector('[data-v3-settings] summary').textContent='API 设置 · '+(apiKey?'已启用':'输入你的 API Key');
+ const busy=!!inlineActive||sending;
+ panel.querySelector('[data-v3-send]').disabled=busy;
+ panel.querySelector('[data-v3-send]').textContent=t.pending?'回答生成中…':'发送给 DeepSeek';
+ panel.querySelector('[data-v3-reset]').disabled=!!t.pending;
+ for(const b of panel.querySelectorAll('[data-v3-quick]'))b.disabled=busy;
+}
+function inlineStatus(c,message,error=false){const t=inlineThread(c.q.id);t.status=message;t.error=error;syncInline(c)}
+function bindInline(c,panel){
+ const t=inlineThread(c.q.id),get=s=>panel.querySelector(s),field=get('[data-v3-input]'),settings=get('[data-v3-settings]'),keyField=get('[data-v3-key]');
+ field.addEventListener('input',()=>{t.draft=field.value});
+ settings.addEventListener('toggle',()=>{t.settings=settings.open});
+ get('[data-v3-model]').addEventListener('change',e=>{apiModel=e.target.value});
+ get('[data-v3-enable]').onclick=()=>{
+   const k=keyField.value.trim();if(!k){inlineStatus(c,'请输入自己的 API Key。',true);return}
+   apiKey=k;keyField.value='';settings.open=false;t.settings=false;
+   if(dialog)updateKey();
+   inlineStatus(c,'Key 已启用，可直接点击讲解或输入问题发送。');
+ };
+ get('[data-v3-clear-key]').onclick=()=>{apiKey='';keyField.value='';if(dialog)updateKey();inlineStatus(c,'API Key 已清除。')};
+ get('[data-v3-send]').onclick=()=>sendInline(c,field.value);
+ for(const button of panel.querySelectorAll('[data-v3-quick]'))button.onclick=()=>{field.value=button.dataset.v3Quick;t.draft=field.value;sendInline(c,field.value)};
+ get('[data-v3-reset]').onclick=()=>{if(t.pending)return;t.messages=[];t.status='已清空本题对话。';t.error=false;syncInline(c)};
+ get('[data-v3-copy]').onclick=async()=>{
+   const prompt=SYSTEM+'\n\n'+inlinePromptText(activeInlineContext()||c)+'\n\n我的问题：'+(field.value.trim()||'请讲解这道题。');
+   try{await navigator.clipboard.writeText(prompt);inlineStatus(c,'已复制完整提问。')}catch(err){inlineStatus(c,'无法自动复制，请长按输入框或题干手动复制。',true)}
+ };
+ syncInline(c,true);
+}
+async function sendInline(c,question){
+ const actual=activeInlineContext();if(actual&&actual.q.id===c.q.id)c=actual;
+ const t=inlineThread(c.q.id),panel=inlinePanel();question=(question||'').trim();
+ if(!question){inlineStatus(c,'先输入具体问题，或点击快捷讲解。',true);return}
+ if(inlineActive||sending){inlineStatus(c,'已有回答正在生成，请稍候。',true);return}
+ if(!apiKey){t.settings=true;if(panel&&panel.dataset.v3Question===c.q.id){panel.querySelector('[data-v3-settings]').open=true;panel.querySelector('[data-v3-key]').focus()}inlineStatus(c,'请先输入并启用你自己的 API Key，再发送。',true);return}
+ if(question.length>2000)question=question.slice(0,2000);
+ const old=t.messages.slice(-8),requestDraft=t.draft;
+ const messages=[{role:'system',content:SYSTEM},{role:'user',content:inlinePromptText(c)},{role:'assistant',content:'好的，我会结合本题作答状态与课程知识解释。'},...old,{role:'user',content:question}];
+ const ac=new AbortController();inlineActive={id:c.q.id,controller:ac};t.pending=question;t.status='';t.error=false;
+ const timer=setTimeout(()=>ac.abort(),60000);syncInline(c,true);
+ try{
+   const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},body:JSON.stringify({model:apiModel,messages,thinking:{type:'disabled'},max_tokens:1500,stream:false}),signal:ac.signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+   if(!response.ok){t.status=apiError(response.status);t.error=true;return}
+   const payload=await response.json(),answer=payload?.choices?.[0]?.message?.content;
+   if(typeof answer!=='string'||!answer.trim()){t.status='API 未返回可显示的回答，请重试。';t.error=true;return}
+   t.messages=[...old,{role:'user',content:question},{role:'assistant',content:answer}];
+   if(t.draft===requestDraft){t.draft='';const current=inlinePanel();if(current?.dataset.v3Question===c.q.id)current.querySelector('[data-v3-input]').value=''}
+   t.status='回答已返回，可以直接继续追问。';t.error=false;
+ }catch(e){t.error=true;t.status=e.name==='AbortError'?'请求超时，请重试。':'无法连通 DeepSeek API：可能是网络、跨域限制（CORS）或服务异常。可以复制完整提问到官方网页版。'}
+ finally{clearTimeout(timer);inlineActive=null;t.pending=null;const current=activeInlineContext();if(current)syncInline(current,true)}
+}
+const previousQuestion=renderQuestion;
+renderQuestion=function(){
+ previousQuestion();
+ const c=activeInlineContext();if(!c)return;
+ const card=app.querySelector('.question');if(!card)return;
+ const oldAsk=card.querySelector('.v2-ask');if(oldAsk)oldAsk.remove();
+ card.insertAdjacentHTML('beforeend',inlineMarkup(c));
+ const panel=inlinePanel();if(panel)bindInline(c,panel)
+};
+
 renderHome();
 })();
 
