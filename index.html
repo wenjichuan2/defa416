@@ -561,4 +561,222 @@ if(el.dataset.complete!==undefined){finishPractice();return}
 });
 bar.addEventListener('click',e=>{const el=e.target.closest('button');if(!el||el.disabled||!session)return;if(el.dataset.check!==undefined)doCheck();else if(el.dataset.prev!==undefined)doNext(-1);else if(el.dataset.next!==undefined)doNext(1);else if(el.dataset.finish!==undefined)finishExam();else if(el.dataset.complete!==undefined)finishPractice();});
 document.body.classList.add("enhanced");renderHome();
+</script><script>
+(()=> {
+'use strict';
+const MAX_HISTORY=10000, PAGE=30;
+const styles=document.createElement('style');
+styles.textContent=`
+.v2-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}.v2-quick button{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:15px;text-align:left;padding:14px;color:var(--ink);min-height:67px}.v2-quick strong{display:block;font-size:14px}.v2-quick small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.v2-symbol{font-size:21px;color:var(--blue);flex:none}.v2-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}.v2-title h1{font-size:25px;margin:0}.v2-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.v2-filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.v2-filters select,.v2-filters input,.v2-input{width:100%;border:1px solid #dce1eb;border-radius:10px;background:white;color:var(--ink);font:inherit;font-size:14px;padding:10px;min-width:0}.v2-date{display:flex;align-items:center;justify-content:space-between;color:#4c5d77;font-size:13px;margin:18px 0 8px;font-weight:750}.v2-history{background:white;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}.v2-history summary{cursor:pointer;list-style:none;padding:13px 14px}.v2-history summary::-webkit-details-marker{display:none}.v2-history summary:after{content:'展开 ›';display:block;text-align:right;font-size:11px;color:#728099;margin-top:7px}.v2-history[open] summary:after{content:'收起 ⌄'}.v2-history-name{font-size:14px;font-weight:700;line-height:1.55;margin-top:7px;overflow-wrap:anywhere}.v2-tag{display:inline-flex;padding:3px 8px;border-radius:7px;font-size:12px;font-weight:750;line-height:1.3}.v2-tag.ok{background:var(--greenp);color:var(--green)}.v2-tag.error{background:var(--redp);color:var(--red)}.v2-detail{padding:0 14px 14px}.v2-option{border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:6px;padding:8px 10px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}.v2-option.good{background:var(--greenp);border-color:#acdcca}.v2-option.bad{background:var(--redp);border-color:#eac1c3}.v2-ask{margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.v2-ask .btn{border-color:#a9baf0;background:#eef2ff;color:#2d4fae}.v2-ask .mini{flex:1;min-width:110px}.v2-info{background:#f1f5ff;border:1px solid #dce6ff;padding:12px;border-radius:13px;color:#485e8a;font-size:13px;line-height:1.65}.v2-panel{border:1px solid #e1e7f2;border-radius:13px;padding:13px;margin-top:12px;background:white;font-size:14px;line-height:1.75}.v2-panel h3{font-size:14px;margin:0 0 6px;color:#304f91}.v2-correct-text{color:#244e43;font-size:13px;margin:4px 0 9px}.v2-panel p{margin:7px 0}.v2-pagination{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:18px 0}.v2-dialog{border:1px solid #d8dfec;border-radius:21px;width:min(600px,calc(100% - 22px));max-height:90dvh;max-height:90vh;overflow:auto;margin:auto;padding:0;background:#f7f9fc;color:var(--ink);box-shadow:0 18px 70px #17243e44}.v2-dialog::backdrop{background:#17254188;backdrop-filter:blur(3px)}.v2-dhead{background:#fff;border-bottom:1px solid var(--line);padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:2}.v2-dhead strong{font-size:18px}.v2-dbody{padding:16px 18px 20px}.v2-dbody h3{font-size:15px;margin:0 0 8px}.v2-dbody textarea{min-height:82px;resize:vertical;display:block}.v2-field{display:flex;flex-direction:column;gap:5px;margin:9px 0}.v2-field label{font-size:12px;font-weight:700;color:#53617b}.v2-dbody .v2-input{font-size:16px}.v2-api-config{border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 12px;margin:12px 0}.v2-api-config summary{font-weight:750;font-size:14px;cursor:pointer}.v2-api-config a{font-size:12px}.v2-conversation{display:flex;flex-direction:column;gap:10px;margin:14px 0;max-height:42vh;overflow:auto}.v2-message{padding:12px 13px;border-radius:12px;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.v2-message.user{align-self:flex-end;background:#e7edff;max-width:92%}.v2-message.assistant{background:white;border:1px solid #e0e6f0}.v2-message strong{display:block;font-size:11px;color:#53658c;margin-bottom:4px;letter-spacing:.04em}.v2-presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.v2-presets button{padding:6px 9px;font-size:12px;white-space:normal}.v2-status{font-size:12px;line-height:1.6;color:#5d6a80;margin:8px 0;min-height:19px}.v2-status.error{color:var(--red)}.v2-storage-warning{padding:10px 14px;background:#fff0dd;color:#8a5212;text-align:center;font-size:13px}.v2-home-note{font-size:12px;color:var(--muted);margin:10px 0}.v2-exam-entry{margin:10px 0}.v2-backup{white-space:nowrap}.v2-versions{font-size:11px;color:#76829a}
+@media(max-width:560px){.v2-dbody{padding:13px}.v2-dhead{padding:12px 13px}.v2-title h1{font-size:22px}.v2-quick button{padding:10px;gap:6px}.v2-quick strong{font-size:14px}.v2-quick small{font-size:11px}.v2-filters{gap:8px}.v2-detail{padding:0 10px 12px}.v2-history summary{padding:12px 10px}}
+`;
+document.head.appendChild(styles);
+const brand=document.querySelector('.brand small');if(brand)brand.textContent='历史 · AI答疑';
+document.title='德法416题 · 学习记录与AI答疑';
+if(!Array.isArray(db.history))db.history=[];
+if(!Number.isFinite(db.historyDropped))db.historyDropped=0;
+const rawSave=save;
+let storageWarn=false;
+save=function(){
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(db))}
+  catch(err){if(!storageWarn){storageWarn=true;const n=document.createElement('div');n.className='v2-storage-warning';n.textContent='浏览器未能保存学习进度。请尽快导出记录，并检查存储空间或浏览器隐私设置。';document.querySelector('header').appendChild(n)}}
+};
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+const originalCreate=createSession;
+createSession=function(mode,chapter){originalCreate(mode,chapter);if(session&&!session.v2RunId){session.v2RunId=uid();if(view==='question'){db.resume=JSON.parse(JSON.stringify(session));save()}}};
+record=function(id,good){
+  const q=BY_ID[id];if(!q)return;
+  const now=Date.now(),sel=(session?.selected?.[id]||[]).slice().sort().join('');
+  const t=db.attempts[id]||{correct:0,wrong:0};t[good?'correct':'wrong']++;t.last=now;db.attempts[id]=t;
+  if(!good&&!db.wrong.includes(id))db.wrong.push(id);
+  if(session&&!session.v2RunId)session.v2RunId=uid();
+  db.history.push({id,ts:now,selected:sel,answer:q.answer,correct:!!good,mode:session?.mode||'unknown',title:session?.title||'练习',run:session?.v2RunId||uid()});
+  if(db.history.length>MAX_HISTORY){db.historyDropped+=db.history.length-MAX_HISTORY;db.history.splice(0,db.history.length-MAX_HISTORY)}
+  save();
+};
+const esc=escapeHtml;
+const hfmt=fmt;
+const validHistory=()=>db.history.filter(x=>x&&BY_ID[x.id]&&Number.isFinite(x.ts)&&typeof x.selected==='string');
+const timeText=ts=>new Date(ts).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function dayKey(ts){let d=new Date(ts);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function explanation(q,answer=q.answer){
+ const note=EXPLAIN[q.id]||{level:'记忆题',body:'暂无题目专门解析，请结合教材核实。'};
+ const correct=q.options.filter(o=>answer.includes(o.key)).map(o=>o.key+'．'+o.text).join('；');
+ return `<div class="v2-panel"><h3>题库解析 · ${esc(note.level)}</h3><div class="v2-correct-text"><b>参考答案：</b>${hfmt(correct||answer)}</div><p>${hfmt(note.body)}</p><div class="mini">${note.level==='记忆题'?'原题库未附逐选项官方解析，此题为识记提示。':note.level==='待核查'?'答案或题干存在疑点，请向任课老师核对。':'辅助理解笔记，非官方解析。'}</div></div>`
+}
+const askButton=(q,selected)=>`<div class="v2-ask"><button type="button" class="btn sm" data-v2-ai="${esc(q.id)}" data-v2-selected="${esc(selected)}">✦ 问 DeepSeek</button><span class="mini">自动携带题干、选项及参考答案</span></div>`;
+const oldHome=renderHome;
+renderHome=function(){
+ oldHome();
+ const h=validHistory(),today=h.filter(x=>dayKey(x.ts)===dayKey(Date.now())).length;
+ const area=document.createElement('section');area.className='v2-quick';area.innerHTML=`
+ <button type="button" data-v2-history><span class="v2-symbol">◷</span><span><strong>做题历史</strong><small>今日 ${today} 次 · 共 ${h.length} 条</small></span></button>
+ <button type="button" data-v2-ai="general"><span class="v2-symbol">✦</span><span><strong>DeepSeek 答疑</strong><small>自主提问 · 自带 API Key</small></span></button>`;
+ app.querySelector('.stats').after(area);
+};
+const oldQuestion=renderQuestion;
+renderQuestion=function(){
+ oldQuestion();
+ if(!session||session.exam)return;
+ const q=currentQ(),selected=(session.selected[q.id]||[]).slice().sort().join('');
+ if(!session.checked[q.id])return;
+ const ans=app.querySelector('.ans');if(!ans)return;
+ const old=ans.querySelector('.explain-panel');if(old)old.remove();
+ // The original one-line reminder is redundant once the explanation is visible.
+ for(const n of [...ans.children])if(n.classList.contains('mini')&&n.textContent.includes('不额外堆砌'))n.remove();
+ ans.insertAdjacentHTML('beforeend',explanation(q)+askButton(q,selected));
+};
+const oldExam=finishExam;
+finishExam=function(){
+ if(!session||!session.exam||session.done)return;
+ oldExam();
+ const rows=[...app.querySelectorAll('details.listrow')];rows.forEach((row,i)=>{
+   const q=BY_ID[session.ids[i]],sel=(session.selected[q.id]||[]).slice().sort().join('');
+   const old=row.querySelector('.explain-diff');if(old)old.remove();
+   row.insertAdjacentHTML('beforeend',explanation(q)+askButton(q,sel))
+ });
+ const h=app.querySelector('.actions');
+ if(h)h.insertAdjacentHTML('beforeend','<button class="btn" data-v2-history>做题历史</button>');
+};
+const oldFinish=finishPractice;
+finishPractice=function(){oldFinish();const a=app.querySelector('.actions');if(a)a.insertAdjacentHTML('beforeend','<button class="btn" data-v2-history>做题历史</button>')};
+let historyFilter={day:'all',result:'all',chapter:'all',query:'',page:1};
+function selectHtml(name,items){return `<select data-v2-filter="${name}">${items.map(([value,label])=>`<option value="${esc(value)}" ${historyFilter[name]===value?'selected':''}>${esc(label)}</option>`).join('')}</select>`}
+function renderHistory(){
+ view='history';session=null;setBar();
+ let all=validHistory(),dateNow=Date.now(),today=all.filter(x=>dayKey(x.ts)===dayKey(dateNow));
+ let filtered=all.filter(x=>{
+  let q=BY_ID[x.id];
+  if(historyFilter.day==='today'&&dayKey(x.ts)!==dayKey(dateNow))return false;
+  if(historyFilter.day==='7d'){const cutoff=new Date(dateNow);cutoff.setDate(cutoff.getDate()-6);cutoff.setHours(0,0,0,0);if(x.ts<cutoff.getTime())return false}
+  if(historyFilter.result==='wrong'&&x.correct)return false;if(historyFilter.result==='correct'&&!x.correct)return false;
+  if(historyFilter.chapter!=='all'&&q.chapter!==historyFilter.chapter)return false;
+  if(historyFilter.query&&!([q.stem,...q.options.map(o=>o.text)].join(' ').toLowerCase().includes(historyFilter.query.toLowerCase())))return false;
+  return true;
+ }).reverse();
+ const pages=Math.max(1,Math.ceil(filtered.length/PAGE));historyFilter.page=Math.min(Math.max(1,historyFilter.page),pages);
+ const subset=filtered.slice((historyFilter.page-1)*PAGE,historyFilter.page*PAGE);
+ const correct=today.filter(x=>x.correct).length;
+ const sections=new Map();for(const r of subset){let key=dayKey(r.ts);if(!sections.has(key))sections.set(key,[]);sections.get(key).push(r)}
+ const row=r=>{
+   const q=BY_ID[r.id],ans=(typeof r.answer==='string'?r.answer:q.answer);
+   const opts=q.options.map(o=>`<div class="v2-option ${ans.includes(o.key)?'good':r.selected.includes(o.key)?'bad':''}"><b>${esc(o.key)}.</b> ${hfmt(o.text)} ${r.selected.includes(o.key)?' · 你的选择':''}</div>`).join('');
+   return `<details class="v2-history"><summary>
+   <div class="qmeta"><span class="v2-tag ${r.correct?'ok':'error'}">${r.correct?'✓ 正确':r.selected?'✕ 错误':'未作答'}</span><span class="mini">${esc(timeText(r.ts))} · ${esc(q.chapter)} · ${q.type==='single'?'单选':'多选'}</span></div>
+   <div class="v2-history-name">${hfmt(q.stem)}</div><div class="mini">你的答案：${esc(r.selected||'未作答')}　参考答案：${esc(ans)} · ${esc(r.title||'练习')}</div></summary>
+   <div class="v2-detail">${opts}${explanation(q,ans)}${askButton(q,r.selected)}</div></details>`
+ };
+ app.innerHTML=`<div class="v2-title"><div><div class="sub">学习进度</div><h1>做题历史</h1></div><button type="button" class="btn sm v2-backup" data-v2-export>导出 CSV</button></div>
+ <div class="stats"><div class="stat"><b>${today.length}</b><small>今日作答</small></div><div class="stat"><b>${today.length?Math.round(correct/today.length*100)+'%':'—'}</b><small>今日正确率</small></div><div class="stat"><b>${all.length}</b><small>已记录次数</small></div></div>
+ <div class="v2-info">每次提交（含模拟交卷漏答）都记录日期、章节、答案和判分；展开记录可复习原题及解析。旧版只保存累计统计，不能补造逐题明细。${db.historyDropped?' 此前有 '+db.historyDropped+' 条较早记录已超过本地历史上限。':''}</div>
+ <div class="v2-filters">
+ <label>时间${selectHtml('day',[['all','全部日期'],['today','今天'],['7d','最近 7 天']])}</label>
+ <label>判分${selectHtml('result',[['all','全部结果'],['wrong','错误 / 漏答'],['correct','正确']])}</label>
+ <label>章节${selectHtml('chapter',[['all','全部章节'],...CHAPTERS.map(ch=>[ch,ch])])}</label>
+ <label>搜索题干 / 选项<input data-v2-search placeholder="输入关键词" value="${esc(historyFilter.query)}"></label>
+ </div><div class="row sub">符合筛选：${filtered.length} 条 · 第 ${historyFilter.page}/${pages} 页</div>
+ ${subset.length?[...sections].map(([day,rows])=>`<div class="v2-date"><span>${esc(day===dayKey(dateNow)?'今天 · '+day:day)}</span><span>${rows.length} 条</span></div>${rows.map(row).join('')}`).join(''):`<div class="empty"><h3>${all.length?'没有匹配记录':'还没有逐题历史'}</h3><p class="muted">${all.length?'换个筛选条件试试。':'从本版本开始作答后，每次提交都会保存。'}</p><button class="btn" data-home>返回首页</button></div>`}
+ ${pages>1?`<div class="v2-pagination"><button class="btn" data-v2-page="-1" ${historyFilter.page===1?'disabled':''}>上一页</button><span class="mini">${historyFilter.page} / ${pages}</span><button class="btn" data-v2-page="1" ${historyFilter.page===pages?'disabled':''}>下一页</button></div>`:''}
+ <p class="v2-home-note">记录仅保存在当前浏览器；最多保留最近 ${MAX_HISTORY.toLocaleString('zh-CN')} 条明细。导出 CSV 可另存备份（不含 API Key）。</p>`
+}
+function exportHistory(){
+ const csv=v=>'"'+String(v??'').replace(/^[=+@-]/,"'</body></html>").replace(/"/g,'""')+'"';
+ const lines=[['作答时间','章节','题型','原题号','题干','我的答案','参考答案','结果','练习模式']];
+ for(const r of validHistory().slice().reverse()){const q=BY_ID[r.id];lines.push([new Date(r.ts).toLocaleString('zh-CN'),q.chapter,q.type==='single'?'单选':'多选',q.number,q.stem,r.selected||'未作答',r.answer||q.answer,r.correct?'正确':r.selected?'错误':'漏答',r.title])}
+ const url=URL.createObjectURL(new Blob(['\ufeff'+lines.map(line=>line.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='德法做题历史-'+dayKey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+app.addEventListener('change',e=>{if(view!=='history')return;if(e.target.matches('[data-v2-filter]')){historyFilter[e.target.dataset.v2Filter]=e.target.value;historyFilter.page=1;renderHistory()}else if(e.target.matches('[data-v2-search]')){historyFilter.query=e.target.value.trim();historyFilter.page=1;renderHistory()}});
+app.addEventListener('keydown',e=>{if(view==='history'&&e.target.matches('[data-v2-search]')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+let apiKey='',apiModel='deepseek-flash',dialog=null,ctx=null,chats=new Map(),sending=false,controller=null;
+const ENDPOINT='https://api.deepseek.com/chat/completions';
+const SYSTEM='你是大学《思想道德与法治》课程的学习答疑助手。用简体中文、清晰简明地解释概念和题目。给出答案的理由和易混考点，如果问题涉及选项，尽量逐项说明。题库参考答案并非官方权威，若有疑点须指出，不要捏造教材原文、章节、条款或来源。不要把作答记录中的参考答案当作绝对事实。只给学习辅导，不请求或披露 API 密钥，不需要个人信息。';
+function contextText(c){
+ if(!c.q)return '课程：《思想道德与法治》。请围绕我的具体学习问题回答。';
+ const q=c.q;
+ return `课程：《思想道德与法治》；${q.chapter} · ${q.type==='single'?'单选题':'多选题'}。\n题干：${q.stem}\n选项：\n${q.options.map(o=>o.key+'．'+o.text).join('\n')}\n题库参考答案：${q.answer}\n我的作答：${c.selected||'未作答'}\n现有辅助解析：${EXPLAIN[q.id]?.body||'暂无'}\n请结合这些内容回答我的问题。`;
+}
+function makeDialog(){
+ dialog=document.createElement('dialog');dialog.className='v2-dialog';dialog.setAttribute('aria-labelledby','v2-ai-title');dialog.innerHTML=`
+ <div class="v2-dhead"><strong id="v2-ai-title">✦ DeepSeek 答疑</strong><button type="button" class="btn sm" data-v2-close-ai>关闭 ×</button></div>
+ <div class="v2-dbody"><div class="v2-info" id="v2-context"></div>
+ <details class="v2-api-config" id="v2-api-settings"><summary>API 设置 <span id="v2-key-status" class="mini"></span></summary>
+ <div class="v2-field"><label for="v2-api-key">你的 DeepSeek API Key</label><input class="v2-input" id="v2-api-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-…（仅当前页面有效）"></div>
+ <div class="v2-field"><label for="v2-model">模型</label><select class="v2-input" id="v2-model"><option value="deepseek-flash">DeepSeek Flash（默认，适合日常）</option><option value="deepseek-v4-pro">DeepSeek V4 Pro</option></select></div>
+ <div class="actions"><button class="btn sm primary" id="v2-apply-key">启用 Key</button><button class="btn sm" id="v2-clear-key">清除 Key</button></div>
+ <div class="mini" style="margin-top:8px">Key 只存在当前页面内存，不写入源码、本地存储或导出文件。不要使用其他人的 Key。API 由 DeepSeek 按账户计费。</div>
+ <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取自己的 DeepSeek API Key</a>
+ </details>
+ <div class="v2-conversation" id="v2-conversation"></div>
+ <div class="v2-presets" id="v2-presets"></div>
+ <div class="v2-field"><label for="v2-question">继续提问</label><textarea class="v2-input" id="v2-question" maxlength="2000" placeholder="例如：为什么 B 选项不正确？"></textarea></div>
+ <div class="mini">发送即同意把本题内容、你的提问和本题最近几轮对话发送给 DeepSeek 官方 API。请勿输入隐私信息。</div>
+ <div class="v2-status" id="v2-status" role="status" aria-live="polite"></div>
+ <div class="actions"><button type="button" class="btn primary" id="v2-send">发送提问</button><button type="button" class="btn" id="v2-copy">复制提问</button><button type="button" class="btn sm" id="v2-clear-chat">清空对话</button></div>
+ <p class="mini">未配置 Key 或网络限制时，可复制题目与问题，前往 <a href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek 网页版</a> 提问。AI 回答仅供学习参考。</p></div>`;
+ document.body.appendChild(dialog);
+ const $=id=>dialog.querySelector('#'+id);
+ dialog.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-v2-close-ai')){dialog.close();return}
+  if(b.dataset.v2Preset!==undefined){$('v2-question').value=b.dataset.v2Preset;$('v2-question').focus()}
+ });
+ dialog.addEventListener('close',()=>{$('v2-api-key').value='';if(controller)controller.abort()});
+ $('v2-apply-key').onclick=()=>{const k=$('v2-api-key').value.trim();if(!k){setStatus('请输入你自己的 API Key。',true);return}apiKey=k;$('v2-api-key').value='';updateKey();$('v2-api-settings').open=false;setStatus('Key 已在当前页面启用，发送提问时才会发起 API 请求。')};
+ $('v2-clear-key').onclick=()=>{apiKey='';$('v2-api-key').value='';updateKey();setStatus('API Key 已清除。')};
+ $('v2-model').onchange=()=>{apiModel=$('v2-model').value};
+ $('v2-send').onclick=sendQuestion;
+ $('v2-clear-chat').onclick=()=>{if(sending)return;chats.set(ctx.key,[]);renderConversation();setStatus('已清空本题对话。')};
+ $('v2-copy').onclick=async()=>{
+   const prompt=SYSTEM+'\n\n'+contextText(ctx)+'\n\n我的问题：'+($('v2-question').value.trim()||'请解释这道题的考点，并分析每个选项。');
+   try{await navigator.clipboard.writeText(prompt);setStatus('已复制完整提问。')}catch(err){const t=document.createElement('textarea');t.value=prompt;t.style.position='fixed';t.style.top='-1000px';dialog.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();setStatus(ok?'已复制完整提问。':'复制失败，请直接选择题干并复制。',!ok)}
+ };
+}
+function setStatus(s,error=false){if(!dialog)return;const elt=dialog.querySelector('#v2-status');elt.textContent=s;elt.className='v2-status'+(error?' error':'')}
+function updateKey(){dialog.querySelector('#v2-key-status').textContent=apiKey?' · 已输入':' · 未配置';dialog.querySelector('#v2-send').disabled=sending}
+function renderConversation(){
+ const el=dialog.querySelector('#v2-conversation'),msgs=chats.get(ctx.key)||[];
+ el.innerHTML=msgs.length?msgs.map(m=>`<div class="v2-message ${m.role}"><strong>${m.role==='assistant'?'DEEPSEEK':'你'}</strong>${esc(m.content)}</div>`).join(''):'<div class="mini">还没有提问。你可以针对选项继续追问，或自行输入问题。</div>';
+ el.scrollTop=el.scrollHeight;
+}
+function openAI(id,selected){
+ if(sending){if(dialog&&!dialog.open)dialog.showModal();return}
+ const q=BY_ID[id]||null;
+ if(!dialog)makeDialog();
+ ctx={q,selected,key:q?q.id+'|'+selected:'general'};
+ const $=id=>dialog.querySelector('#'+id);
+ $('v2-context').textContent=q?'题目：'+q.stem+'（'+q.chapter+' · 参考答案 '+q.answer+'）':'课程自由答疑 · 可以询问知识点、概念区别或复习方法。';
+ $('v2-api-settings').open=!apiKey;$('v2-model').value=apiModel;
+ $('v2-question').value='';$('v2-api-key').value='';setStatus('');updateKey();renderConversation();
+ $('v2-presets').innerHTML=(q?['解释正确答案和考点','逐项解释为什么对或错','用通俗例子讲一下','给我一道变式练习']:['解释一个易混概念','给我一份复习建议']).map(p=>`<button class="btn sm" data-v2-preset="${esc(p)}">${esc(p)}</button>`).join('');
+ if(!dialog.open)dialog.showModal();
+}
+function apiError(code){return ({400:'API 请求格式或模型配置不被接受。',401:'API Key 无效或已过期，请重新输入。',402:'API 账户余额不足，请检查 DeepSeek 余额。',403:'API 访问被拒绝，请检查账户权限。',404:'API 接口或模型暂不可用。',429:'请求过于频繁，请稍后再试。',500:'DeepSeek 服务暂时异常。',503:'DeepSeek 服务繁忙，请稍后再试。'})[code]||'DeepSeek 请求失败（HTTP '+code+'）。'}
+async function sendQuestion(){
+ if(sending||!ctx)return;
+ const $=id=>dialog.querySelector('#'+id),question=$('v2-question').value.trim();
+ if(!question){setStatus('先输入你想问的问题。',true);$('v2-question').focus();return}
+ if(!apiKey){$('v2-api-settings').open=true;setStatus('请先输入并启用你自己的 API Key。',true);return}
+ const chatCtx={...ctx},old=(chats.get(chatCtx.key)||[]).slice(-8);
+ const messages=[{role:'system',content:SYSTEM},{role:'user',content:contextText(chatCtx)},{role:'assistant',content:'好的，我会结合题库和课程概念答疑。'},...old,{role:'user',content:question}];
+ // No user key, chat data or API responses are saved in localStorage or printed to the console.
+ sending=true;controller=new AbortController();const activeController=controller,timer=setTimeout(()=>activeController.abort(),60000);$('v2-send').disabled=true;$('v2-clear-chat').disabled=true;$('v2-model').disabled=true;$('v2-apply-key').disabled=true;$('v2-clear-key').disabled=true;setStatus('正在向 DeepSeek 提问，请稍候…');
+ try{
+   const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},body:JSON.stringify({model:apiModel,messages,thinking:{type:'disabled'},max_tokens:1500,stream:false}),signal:activeController.signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+   if(!response.ok){setStatus(apiError(response.status),true);return}
+   const payload=await response.json(),answer=payload?.choices?.[0]?.message?.content;
+   if(typeof answer!=='string'||!answer.trim()){setStatus('API 未返回可显示的回答，请重试。',true);return}
+   chats.set(chatCtx.key,[...old,{role:'user',content:question},{role:'assistant',content:answer}]);
+   $('v2-question').value='';renderConversation();setStatus('回答已返回。你可以继续追问。');
+ }catch(e){setStatus(e.name==='AbortError'?'请求已取消或等待超时，请重试。':'无法连通 DeepSeek API。可能是网络、浏览器跨域限制（CORS）或服务异常。你可以复制提问到官方网页版。',true)}
+ finally{clearTimeout(timer);sending=false;controller=null;$('v2-clear-chat').disabled=false;$('v2-model').disabled=false;$('v2-apply-key').disabled=false;$('v2-clear-key').disabled=false;updateKey()}
+}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.hasAttribute('data-v2-history')){historyFilter={day:'all',result:'all',chapter:'all',query:'',page:1};renderHistory();window.scrollTo(0,0)}
+ else if(b.hasAttribute('data-v2-page')){historyFilter.page+=Number(b.dataset.v2Page);renderHistory();window.scrollTo(0,0)}
+ else if(b.hasAttribute('data-v2-export'))exportHistory();
+ else if(b.hasAttribute('data-v2-ai'))openAI(b.dataset.v2Ai,b.dataset.v2Selected||'');
+});
+renderHome();
+})();
+
 </script></body></html>
