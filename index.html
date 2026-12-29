@@ -666,7 +666,7 @@ function renderHistory(){
    <div class="v2-history-name">${hfmt(q.stem)}</div><div class="mini">你的答案：${esc(r.selected||'未作答')}　参考答案：${esc(ans)} · ${esc(r.title||'练习')}</div></summary>
    <div class="v2-detail">${opts}${explanation(q,ans)}${askButton(q,r.selected)}</div></details>`
  };
- app.innerHTML=`<div class="v2-title"><div><div class="sub">学习进度</div><h1>做题历史</h1></div><button type="button" class="btn sm v2-backup" data-v2-export>导出 CSV</button></div>
+ app.innerHTML=`<div class="v2-title"><div><div class="sub">学习进度</div><h1>做题历史</h1></div><div class="we-history-actions"><button type="button" class="btn sm" data-wrong-export>导出错题</button><button type="button" class="btn sm v2-backup" data-v2-export>导出 CSV</button></div></div>
  <div class="stats"><div class="stat"><b>${today.length}</b><small>今日作答</small></div><div class="stat"><b>${today.length?Math.round(correct/today.length*100)+'%':'—'}</b><small>今日正确率</small></div><div class="stat"><b>${all.length}</b><small>已记录次数</small></div></div>
  <div class="v2-info">每次提交（含模拟交卷漏答）都记录日期、章节、答案和判分；展开记录可复习原题及解析。旧版只保存累计统计，不能补造逐题明细。${db.historyDropped?' 此前有 '+db.historyDropped+' 条较早记录已超过本地历史上限。':''}</div>
  <div class="v2-filters">
@@ -680,7 +680,7 @@ function renderHistory(){
  <p class="v2-home-note">记录仅保存在当前浏览器；最多保留最近 ${MAX_HISTORY.toLocaleString('zh-CN')} 条明细。导出 CSV 可另存备份（不含 API Key）。</p>`
 }
 function exportHistory(){
- const csv=v=>'"'+String(v??'').replace(/^[=+@-]/,"'</body></html>").replace(/"/g,'""')+'"';
+ const csv=v=>'"'+String(v??'').replace(/^[=+@-]/,m=>"'"+m).replace(/"/g,'""')+'"';
  const lines=[['作答时间','章节','题型','原题号','题干','我的答案','参考答案','结果','练习模式']];
  for(const r of validHistory().slice().reverse()){const q=BY_ID[r.id];lines.push([new Date(r.ts).toLocaleString('zh-CN'),q.chapter,q.type==='single'?'单选':'多选',q.number,q.stem,r.selected||'未作答',r.answer||q.answer,r.correct?'正确':r.selected?'错误':'漏答',r.title])}
  const url=URL.createObjectURL(new Blob(['\ufeff'+lines.map(line=>line.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='德法做题历史-'+dayKey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -994,5 +994,145 @@ function installGlobalSettings(){
 installGlobalSettings();
 renderHome();
 })();
+
+</script><script>
+(function(root){
+'use strict';
+const list=x=>Array.isArray(x)?x:[];
+const num=x=>Number.isFinite(x)&&x>=0?Math.floor(x):0;
+const chosen=x=>String(x??'').trim()||'未作答';
+const time=x=>Number.isFinite(x)&&x>0?new Date(x).toLocaleString('zh-CN',{hour12:false}):'时间未记录';
+function collect(state,byId,chapters,scope){
+ const history=list(state.history).filter(r=>r&&Object.hasOwn(byId,r.id)&&typeof r.correct==='boolean');
+ const current=new Set(list(state.wrong).filter(id=>Object.hasOwn(byId,id)));
+ const ever=new Set(current);
+ for(const [id,t] of Object.entries(state.attempts||{}))if(Object.hasOwn(byId,id)&&num(t?.wrong)>0)ever.add(id);
+ const byHistory=new Map();
+ for(const h of history){if(h.correct===false)ever.add(h.id);if(!byHistory.has(h.id))byHistory.set(h.id,[]);byHistory.get(h.id).push(h)}
+ const ids=scope==='ever'?ever:current;
+ return [...ids].map(id=>{
+  const rs=(byHistory.get(id)||[]).slice().sort((a,b)=>(Number.isFinite(b.ts)?b.ts:0)-(Number.isFinite(a.ts)?a.ts:0));
+  const wrongs=rs.filter(r=>r.correct===false);
+  const att=state.attempts?.[id]||{};
+  return {q:byId[id],active:current.has(id),wrongCount:Math.max(num(att.wrong),wrongs.length),correctCount:Math.max(num(att.correct),rs.filter(r=>r.correct===true).length),last:rs[0],wrongs};
+ }).sort((a,b)=>chapters.indexOf(a.q.chapter)-chapters.indexOf(b.q.chapter)||Number(a.q.type!=='single')-Number(b.q.type!=='single')||Number(a.q.number)-Number(b.q.number));
+}
+function report(state,byId,explain,chapters,scope,now=Date.now()){
+ const items=collect(state,byId,chapters,scope);
+ const scopeName=scope==='ever'?'全部曾做错（包含已移出错题本）':'当前错题本';
+ const lines=['# 德法416题 · 错题复习整理','','- 导出时间：'+time(now),'- 范围：'+scopeName,'- 题目总数：'+items.length+' 道（重复做错的同一道题只列一次）','- 数据来源：当前设备保留的刷题记录。参考答案来自原题库，解析是辅助理解笔记，并非官方解析。','- 如遇旧版缺失的选项或时间记录，标注未记录，不推测。','- 本文件可上传给 AI，依据实际错误选项逐项分析、归纳薄弱知识点、设计变式复测。',''];
+ if(num(state.historyDropped))lines.push('注意：有 '+num(state.historyDropped)+' 条较早逐题记录已超出本机历史上限；累计次数仍可能保留。','');
+ lines.push('## 按章节统计','');
+ for(const ch of chapters){const n=items.filter(x=>x.q.chapter===ch).length;if(n)lines.push('- '+ch+'：'+n+' 道')}
+ lines.push('');
+ if(!items.length)lines.push('无符合条件的错题。');
+ let chapter=null;
+ items.forEach((r,i)=>{
+  const q=r.q;
+  if(chapter!==q.chapter){chapter=q.chapter;lines.push('## '+chapter,'')}
+  lines.push('### '+(i+1)+'. '+(q.type==='single'?'单选题':'多选题')+' · 原题 '+q.number+'（'+q.id+'）','',String(q.stem??''),'');
+  for(const o of list(q.options))lines.push('- '+o.key+'．'+o.text);
+  lines.push('','- **正确答案（题库）：'+q.answer+'**','- 累计：错误或漏答 '+r.wrongCount+' 次；正确 '+r.correctCount+' 次。','- 当前状态：'+(r.active?'仍在错题本':'已移出错题本'));
+  if(r.wrongs.length){
+   const last=r.wrongs[0];
+   const sel=typeof last.selected==='string'?last.selected:'';
+   const ans=typeof last.answer==='string'&&last.answer?last.answer:q.answer;
+   lines.push('- **最近一次错误答案：'+(typeof last.selected==='string'?chosen(sel):'未记录')+'**（'+time(last.ts)+'）');
+   if(ans!==q.answer)lines.push('- 当时的题库参考答案：'+ans);
+   if(typeof last.selected==='string'){
+    const missing=[...ans].filter(x=>!sel.includes(x)).join('、');
+    const excess=[...sel].filter(x=>!ans.includes(x)).join('、');
+    if(missing)lines.push('- 漏选：'+missing);
+    if(excess)lines.push('- 误选：'+excess);
+   }
+   const counts=new Map();
+   for(const h of r.wrongs){const k=typeof h.selected==='string'?chosen(h.selected):'未记录';counts.set(k,(counts.get(k)||0)+1)}
+   lines.push('- 已保留的错误选项分布：'+[...counts].map(([s,n])=>s+' × '+n).join('；'));
+   const recent=r.wrongs.slice(0,5);
+   lines.push('- 最近 '+recent.length+' 次错误明细：');
+   for(const h of recent)lines.push('  - '+time(h.ts)+'；我的答案：'+(typeof h.selected==='string'?chosen(h.selected):'未记录')+'；参考答案：'+(h.answer||q.answer)+'；'+(h.title||h.mode||'练习'));
+  }else lines.push('- 我的错误答案：旧记录未保存选项，无法还原。');
+  if(r.last)lines.push('- 最近一次作答：'+(r.last.correct?'正确':'错误 / 漏答')+'；'+(typeof r.last.selected==='string'?chosen(r.last.selected):'选项未记录')+'（'+time(r.last.ts)+'）');
+  const note=explain[q.id];
+  if(note)lines.push('','**解析 / 易错点（'+(note.level||'辅助笔记')+'）**','',String(note.body||'暂无补充解析。'));
+  else lines.push('','**解析：** 暂无补充解析，可针对题干和选项进一步分析。');
+  lines.push('','---','');
+ });
+ return lines.join('\n');
+}
+const core={collect,report};
+if(typeof module==='object'&&module.exports){module.exports=core;return}
+let modal=null;
+function currentCounts(){return {current:collect(db,BY_ID,CHAPTERS,'current').length,ever:collect(db,BY_ID,CHAPTERS,'ever').length}}
+function scope(){return modal.querySelector('[name="we-range"]:checked')?.value||'current'}
+function fileName(){
+ const d=new Date(),part=x=>String(x).padStart(2,'0');
+ return '德法错题整理-'+d.getFullYear()+'-'+part(d.getMonth()+1)+'-'+part(d.getDate())+(scope()==='ever'?'-全部曾错':'-错题本')+'.md'
+}
+function fileContent(){return report(db,BY_ID,EXPLAIN,CHAPTERS,scope())}
+function status(s){modal.querySelector('[data-we-status]').textContent=s}
+function update(){
+ const counts=currentCounts(),n=counts[scope()];
+ modal.querySelector('[data-we-current]').textContent=counts.current+' 道';
+ modal.querySelector('[data-we-ever]').textContent=counts.ever+' 道';
+ modal.querySelector('[data-we-count]').textContent=n?'将导出 '+n+' 道题，每题自动合并。':'此范围暂无错题，可以选择另一范围或先做几道题。';
+ modal.querySelector('[data-we-download]').disabled=!n;
+ modal.querySelector('[data-we-share]').disabled=!n;
+ status('');
+}
+function saveFile(){
+ if(!currentCounts()[scope()])return;
+ try{
+  const url=URL.createObjectURL(new Blob([fileContent()],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status('已发起文件下载。iPhone / iPad 通常可在「文件」App 的下载项目中找到；若未出现，请试试分享文件。')
+ }catch(e){status('浏览器无法下载，请尝试分享文件。')}
+}
+async function shareFile(){
+ if(!currentCounts()[scope()])return;
+ try{
+  const f=new File([fileContent()],fileName(),{type:'text/plain'});
+  if(!navigator.share||!navigator.canShare?.({files:[f]})){status('当前浏览器不支持文件分享，请使用下载按钮。');return}
+  await navigator.share({files:[f],title:'德法错题整理'});
+  status('已打开系统分享流程。')
+ }catch(e){if(e.name!=='AbortError')status('分享失败，请尝试下载文件。')}
+}
+function open(){
+ if(!modal){
+  modal=document.createElement('dialog');modal.className='v2-dialog we-dialog';
+  modal.setAttribute('aria-labelledby','we-title');
+  modal.innerHTML='<div class="v2-dhead"><strong id="we-title">导出错题文件</strong><button type="button" class="btn sm" data-we-close>关闭 ×</button></div><div class="v2-dbody"><p>整理成一份 Markdown（.md）文件，直接上传给 ChatGPT 就能按错题和错误选项分析。不会修改本机记录。</p><label class="we-choice"><input type="radio" name="we-range" value="current" checked><span><b>当前错题本</b><small>尚未移除的错题</small></span><strong data-we-current></strong></label><label class="we-choice"><input type="radio" name="we-range" value="ever"><span><b>全部曾做错的题</b><small>也包含已移出错题本的题</small></span><strong data-we-ever></strong></label><p class="mini" data-we-count aria-live="polite"></p><div class="we-actions"><button class="btn primary" type="button" data-we-download>下载 Markdown</button><button class="btn" type="button" data-we-share>分享文件</button></div><div class="v2-status" data-we-status role="status" aria-live="polite"></div><p class="mini">包含题干、全部选项、正确答案、错选分布、最近作答及辅助解析。不包含 API Key 或 AI 聊天。</p></div>';
+  document.body.appendChild(modal);
+  modal.querySelector('[data-we-close]').onclick=()=>modal.close();
+  modal.querySelector('[data-we-download]').onclick=saveFile;
+  modal.querySelector('[data-we-share]').onclick=shareFile;
+  modal.addEventListener('change',update);
+ }
+ const n=currentCounts();
+ modal.querySelector('input[value="current"]').checked=!!n.current||!n.ever;
+ modal.querySelector('input[value="ever"]').checked=!n.current&&!!n.ever;
+ update();
+ if(!modal.open)modal.showModal()
+}
+const style=document.createElement('style');
+style.textContent='.v2-quick .we-home{grid-column:1/-1;min-height:62px}.we-home .we-icon{font-size:24px;color:#3b55ae}.we-choice{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line,#dfe4ef);border-radius:12px;margin:10px 0;cursor:pointer}.we-choice input{width:20px;height:20px;accent-color:#4055cf;flex-shrink:0}.we-choice span{flex:1;min-width:0}.we-choice small{display:block;color:var(--muted,#6c7589);margin-top:4px}.we-choice strong{white-space:nowrap;color:#4055cf}.we-actions,.we-history-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.we-actions button{flex:1}.we-dialog p{line-height:1.65}.we-dialog .v2-dbody{max-height:70vh;overflow:auto}';
+document.head.appendChild(style);
+const previousHome=renderHome;
+renderHome=function(){
+ previousHome();
+ const quick=app.querySelector('.v2-quick');
+ if(quick&&!quick.querySelector('[data-wrong-export]')){
+  const n=currentCounts();
+  const b=document.createElement('button');b.type='button';b.className='we-home';b.setAttribute('data-wrong-export','');
+  b.innerHTML='<span class="we-icon">⇩</span><span><strong>导出错题文件</strong><small>当前 '+n.current+' 道 · 全部曾错 '+n.ever+' 道 · 可上传 AI</small></span>';
+  quick.appendChild(b)
+ }
+};
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-wrong-export]');
+ if(b){e.preventDefault();open()}
+});
+renderHome();
+})(typeof globalThis!=='undefined'?globalThis:this);
 
 </script></body></html>
